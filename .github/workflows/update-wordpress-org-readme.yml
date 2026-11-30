@@ -1,0 +1,123 @@
+name: Update readme on WordPress.org
+
+# Updates readme.txt on https://plugins.svn.wordpress.org/sitelemetry-audit without
+# releasing a new version: trunk/readme.txt and the readme of the current stable tag
+# (tags/<Stable tag>), which is the copy the plugin directory displays.
+#
+# Use it for readme-only changes, such as raising "Tested up to:" after testing the
+# plugin with a new WordPress release. Code, translations and directory assets are not
+# touched; a code change is a release through "Deploy to WordPress.org".
+#
+# Trigger it by hand from the Actions tab. `dry_run: true` does everything except the
+# commit and prints the exact diff, which is the safe way to check it first.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only show what would be committed'
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+# Shared with "Deploy to WordPress.org", so the two never commit at the same time.
+concurrency:
+  group: wporg-deploy
+  cancel-in-progress: false
+
+env:
+  SLUG: sitelemetry-audit
+  SVN_URL: https://plugins.svn.wordpress.org/sitelemetry-audit
+  SVN_USERNAME: ozandikici
+
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+
+      - name: Read the stable tag from readme.txt and the plugin header
+        id: version
+        run: |
+          set -euo pipefail
+          readme_version="$(sed -n 's/^Stable tag: *//p' readme.txt | head -1 | tr -d '\r')"
+          header_version="$(sed -n 's/^ \* Version: *//p' sitelemetry-audit.php | head -1 | tr -d '\r')"
+          if [ -z "$readme_version" ]; then echo "Stable tag missing from readme.txt" >&2; exit 1; fi
+          if [ "$readme_version" != "$header_version" ]; then
+            echo "Stable tag ($readme_version) and the plugin header ($header_version) disagree" >&2
+            exit 1
+          fi
+          echo "version=$readme_version" >> "$GITHUB_OUTPUT"
+          echo "Stable tag $readme_version"
+
+      - name: Install Subversion
+        run: sudo apt-get update && sudo apt-get install -y subversion
+
+      # Only the two readme files are checked out. The working copy lives outside the
+      # Git workspace, like in the deploy workflow.
+      - name: Check out trunk/readme.txt and the stable tag's readme.txt
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          SVN_DIR="$RUNNER_TEMP/wporg-svn"
+          echo "SVN_DIR=$SVN_DIR" >> "$GITHUB_ENV"
+          svn checkout --depth empty "$SVN_URL" "$SVN_DIR"
+          cd "$SVN_DIR"
+          svn update --set-depth empty trunk tags
+          svn update --set-depth empty "tags/$VERSION"
+          svn update trunk/readme.txt "tags/$VERSION/readme.txt"
+          for f in trunk/readme.txt "tags/$VERSION/readme.txt"; do
+            if [ ! -f "$f" ]; then
+              echo "$f does not exist on WordPress.org. A new version is released with Deploy to WordPress.org." >&2
+              exit 1
+            fi
+          done
+          # The version on WordPress.org must already be the one this readme describes.
+          for f in trunk/readme.txt "tags/$VERSION/readme.txt"; do
+            live="$(sed -n 's/^Stable tag: *//p' "$f" | head -1 | tr -d '\r')"
+            if [ "$live" != "$VERSION" ]; then
+              echo "$f on WordPress.org has Stable tag $live, not $VERSION. Release $VERSION with Deploy to WordPress.org instead." >&2
+              exit 1
+            fi
+          done
+
+      - name: Copy readme.txt and show the diff
+        run: |
+          set -euo pipefail
+          VERSION="${{ steps.version.outputs.version }}"
+          cp readme.txt "$SVN_DIR/trunk/readme.txt"
+          cp readme.txt "$SVN_DIR/tags/$VERSION/readme.txt"
+          cd "$SVN_DIR"
+          svn diff > "$RUNNER_TEMP/readme.diff"
+          if [ ! -s "$RUNNER_TEMP/readme.diff" ]; then
+            echo "readme.txt on WordPress.org already matches this repository; nothing to commit."
+            echo "README_CHANGED=false" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "README_CHANGED=true" >> "$GITHUB_ENV"
+          echo "--- svn diff ($(grep -c '^Index: ' "$RUNNER_TEMP/readme.diff") files) ---"
+          cat "$RUNNER_TEMP/readme.diff"
+
+      - name: Commit
+        if: ${{ inputs.dry_run == false && env.README_CHANGED == 'true' }}
+        env:
+          SVN_PASSWORD: ${{ secrets.WPORG_SVN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SVN_PASSWORD}" ]; then
+            echo "The repository secret WPORG_SVN_PASSWORD is not set." >&2
+            exit 1
+          fi
+          cd "$SVN_DIR"
+          svn commit \
+            --username "$SVN_USERNAME" --password "$SVN_PASSWORD" \
+            --non-interactive --no-auth-cache \
+            -m "Update readme.txt in trunk and tags/${{ steps.version.outputs.version }}"
+          echo "Published. Public page: https://wordpress.org/plugins/$SLUG" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry run notice
+        if: ${{ inputs.dry_run == true }}
+        run: |
+          echo "Dry run finished, nothing was committed. Re-run with dry_run unchecked to publish." >> "$GITHUB_STEP_SUMMARY"

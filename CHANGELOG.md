@@ -2,6 +2,7 @@
 
 ## 0.1.4 - unreleased
 
+- `Tested up to: 7.2`, after testing with WordPress 7.2-RC3 (every flow end to end on PHP 7.4 and 8.5, a multisite network, Plugin Check 2.2.0 without errors or warnings, the php-wasm suite on PHP 7.4 to 8.5). The released 0.1.3 gets the same readme change without a new version through the new **Update readme on WordPress.org** workflow, which updates `trunk/readme.txt` and the stable tag's readme in one SVN commit (`docs/SUBMISSION.md` section 6).
 - Turkish: the bundled `tr_TR` translation now matches the set approved by the WordPress Türkiye translation team on translate.wordpress.org (33 corrections: `belirteç` for token, `başarım` for performance, glossary and title-case fixes; product and plan names stay in English as agreed with the team). `docs/TRANSLATIONS.md` records the team's term choices.
 
 ## 0.1.3 - unreleased
