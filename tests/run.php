@@ -32,7 +32,10 @@ foreach ( get_declared_classes() as $sitelemetry_test_class ) {
 		$sitelemetry_test_instance = new $sitelemetry_test_class();
 		try {
 			$sitelemetry_test_setup = new ReflectionMethod( $sitelemetry_test_instance, 'setUp' );
-			$sitelemetry_test_setup->setAccessible( true );
+			// Needed before PHP 8.1 only; PHP 8.5 deprecates the call.
+			if ( PHP_VERSION_ID < 80100 ) {
+				$sitelemetry_test_setup->setAccessible( true );
+			}
 			$sitelemetry_test_setup->invoke( $sitelemetry_test_instance );
 			$sitelemetry_test_instance->{$sitelemetry_test_name}();
 			++$sitelemetry_test_passed;

@@ -37,16 +37,25 @@ function sitelemetry_audit_uninstall_site() {
 }
 
 if ( is_multisite() ) {
+	// Every site of every network: the plugin's files are removed for all of them.
 	$sitelemetry_audit_site_ids = get_sites(
 		array(
 			'fields' => 'ids',
 			'number' => 0,
 		)
 	);
+
+	$sitelemetry_audit_done = 0;
 	foreach ( $sitelemetry_audit_site_ids as $sitelemetry_audit_site_id ) {
 		switch_to_blog( $sitelemetry_audit_site_id );
 		sitelemetry_audit_uninstall_site();
 		restore_current_blog();
+		// switch_to_blog() leaves each site's options in the in-memory object cache;
+		// empty it after every 50 sites so a large network stays within memory.
+		++$sitelemetry_audit_done;
+		if ( 0 === $sitelemetry_audit_done % 50 && function_exists( 'wp_cache_supports' ) && function_exists( 'wp_cache_flush_runtime' ) && wp_cache_supports( 'flush_runtime' ) ) {
+			wp_cache_flush_runtime();
+		}
 	}
 } else {
 	sitelemetry_audit_uninstall_site();

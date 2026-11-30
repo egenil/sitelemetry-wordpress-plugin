@@ -95,11 +95,13 @@ never a failure form such as `ölçülemedi`; `tests/test-i18n.php` checks this.
 Turkish follows the WordPress Türkiye team glossary. On 2026-09-28 the tr_TR team reviewed the
 338 Stable strings on translate.wordpress.org and corrected 33 of them; the bundled `tr_TR` file
 matches that approved set. Their choices: token = `belirteç` (first use `Doğrulama belirteci (token)`),
-performance = `başarım`, host-level = `sunucu düzeyi`, secrets = `gizli bilgiler`. Product names stay
-in English, as in the other locales and as agreed with the team in #ceviri: the plugin name
-`Sitelemetry Audit`, the plan names `Free` and `Starter` (context "plan name"; the price label `Free`
-is `Ücretsiz`) and Google's `Search Console`. Discuss term changes with the tr_TR team (Slack
-#ceviri) before overriding their approved strings.
+performance = `başarım`, host-level = `sunucu düzeyi`, secrets = `gizli bilgiler`. The 8 strings added
+in 0.1.4 follow the same choices and say `yayınla` for publish, as most approved strings do (the two
+approved multisite strings say `yayımla`); they reach translate.wordpress.org with the 0.1.4 release
+and go to the team for review then. Product names stay in English, as in the other locales and as
+agreed with the team in #ceviri: the plugin name `Sitelemetry Audit`, the plan names `Free` and
+`Starter` (context "plan name"; the price label `Free` is `Ücretsiz`) and Google's `Search Console`.
+Discuss term changes with the tr_TR team (Slack #ceviri) before overriding their approved strings.
 
 ## Updating the files
 

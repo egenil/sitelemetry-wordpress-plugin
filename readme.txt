@@ -4,7 +4,7 @@ Tags: security, seo, security scanner, site audit, ai
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,6 +140,15 @@ The verification token is public by design: once you save it, the plugin serves 
 
 == Changelog ==
 
+= 0.1.4 =
+* Tested with WordPress 7.2.
+* Multisite: Network Activate schedules the weekly audit on every site of the network where it is turned on, and Network Deactivate removes the plugin's scheduled tasks and running audit from every site of the network. A site that activated the plugin itself keeps running it.
+* Multisite with sites in subdirectories: Sitelemetry reads the verification file from the root of the host, which another site of the network answers. The "Verify this site" panel now explains this and how to verify the host instead: from the Sitelemetry settings of that site, with a DNS record or with Google Search Console.
+* Settings > Sitelemetry restores the weekly audit schedule when it is missing.
+* Multisite: when a saved token is not served because the user who saved it may not publish the verification file on the network, the panel says so and asks to save the token again.
+* PHP 8.5: out-of-range numbers in answers from the service no longer cause PHP warnings.
+* Turkish: the bundled translation includes the corrections of the WordPress Türkiye translation team.
+
 = 0.1.3 =
 * Passing checks: the results page lists the checks that passed, grouped by security module, each with its evidence (full audits included).
 * What was not measured: readable module names and the likely cause (redirects, rate limits, server errors, no answer in time, silently dropped ports, the per-audit script limit), with the service's own reason underneath, the pages a crawl could not assess and the metrics that were not measured, and the individual checks without a pass or fail result, grouped by status. Both sections are collapsible.
@@ -163,6 +172,9 @@ The verification token is public by design: once you save it, the plugin serves 
 * First release: settings page, manual audits with progress polling, results page with severity filter and coverage notes, dashboard widget, optional weekly audit, plan and usage box.
 
 == Upgrade Notice ==
+
+= 0.1.4 =
+Multisite fixes (network activation and deactivation, sites in subdirectories), PHP 8.5 fixes and Turkish translation corrections. Tested with WordPress 7.2.
 
 = 0.1.3 =
 Passing checks, explained coverage gaps, a copy-ready AI fix prompt, one-click site verification with automatic renewal and the plugin in nine languages.

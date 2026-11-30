@@ -107,7 +107,11 @@ class Sitelemetry_Audit_Outcome {
 	}
 
 	/**
-	 * Finite number or null.
+	 * Finite number within the integer range, or null. JSON numbers beyond the
+	 * integer range (1e30, or 1e400, which decodes to INF) are null too, so an
+	 * (int) cast of the result never meets a float that is not representable as
+	 * an int: PHP 8.5 warns about such a cast, and PHP 7.4 to 8.4 wrapped the
+	 * value silently.
 	 *
 	 * @param mixed $value Value.
 	 * @return int|float|null
@@ -116,10 +120,27 @@ class Sitelemetry_Audit_Outcome {
 		if ( is_int( $value ) ) {
 			return $value;
 		}
-		if ( is_float( $value ) && is_finite( $value ) ) {
+		// (float) PHP_INT_MIN is exactly -2^63; (float) PHP_INT_MAX rounds up to 2^63.
+		if ( is_float( $value ) && is_finite( $value ) && $value >= (float) PHP_INT_MIN && $value < (float) PHP_INT_MAX ) {
 			return $value;
 		}
 		return null;
+	}
+
+	/**
+	 * A whole number from a value the service (or a proxy) sent, or null: an int,
+	 * a float or a numeric string within the integer range, truncated toward
+	 * zero like an (int) cast. Anything else, INF and NAN included, is null.
+	 *
+	 * @param mixed $value Value.
+	 * @return int|null
+	 */
+	public static function int_or_null( $value ) {
+		if ( is_string( $value ) && is_numeric( $value ) ) {
+			$value = (float) $value;
+		}
+		$number = self::number_or_null( $value );
+		return null === $number ? null : (int) $number;
 	}
 
 	/**

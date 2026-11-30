@@ -1,5 +1,5 @@
-// Runs the plugin's PHP test suite (tests/run.php) on PHP 7.4 and 8.3 through php-wasm.
-// Usage: node run-tests.mjs [plugin-dir] [versions]   (defaults: the parent of tools/, "7.4,8.3")
+// Runs the plugin's PHP test suite (tests/run.php) on PHP 7.4, 8.3 and 8.5 through php-wasm.
+// Usage: node run-tests.mjs [plugin-dir] [versions]   (defaults: the parent of tools/, "7.4,8.3,8.5")
 import { PHP } from '@php-wasm/universal';
 import { loadNodeRuntime, createNodeFsMountHandler } from '@php-wasm/node';
 import { dirname, join, resolve } from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pluginDir = resolve(process.argv[2] || join(here, '..')).replace(/\\/g, '/');
-const versions = (process.argv[3] || '7.4,8.3').split(',');
+const versions = (process.argv[3] || '7.4,8.3,8.5').split(',');
 
 let pid = 2000;
 let failed = false;

@@ -182,6 +182,17 @@ if ( ! function_exists( 'add_query_arg' ) ) {
 		return $url . ( false === strpos( $url, '?' ) ? '?' : '&' ) . http_build_query( $params );
 	}
 }
+if ( ! function_exists( 'wp_unslash' ) ) {
+	/**
+	 * Unslash stand-in (request values carry no added slashes in the tests).
+	 *
+	 * @param mixed $value Value.
+	 * @return mixed
+	 */
+	function wp_unslash( $value ) {
+		return $value;
+	}
+}
 if ( ! function_exists( 'wp_kses' ) ) {
 	/**
 	 * Allowed-HTML stand-in: keeps only the allowed tags (attributes are not

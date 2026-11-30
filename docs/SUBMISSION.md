@@ -9,7 +9,7 @@ Work through this list on the built tree, not on the development checkout.
 | Check | Where | Status in this tree |
 | --- | --- | --- |
 | `Contributors:` lists WordPress.org usernames (profiles.wordpress.org/NAME) | `readme.txt` | `ozandikici` (the WordPress.org account signed in on 2026-09-21; its e-mail is a personal address, see step 3) |
-| `Stable tag:` equals the `Version:` header | `readme.txt`, `sitelemetry-audit.php` | Both `0.1.3` (and `SITELEMETRY_AUDIT_VERSION`) |
+| `Stable tag:` equals the `Version:` header | `readme.txt`, `sitelemetry-audit.php` | Both `0.1.4` (and `SITELEMETRY_AUDIT_VERSION`) |
 | The readme title equals the `Plugin Name` header (Plugin Check `mismatched_plugin_name`) | `readme.txt`, `sitelemetry-audit.php` | Both `Sitelemetry Audit – Security, SEO & AI Readiness Scanner` since 0.1.3; the slug stays `sitelemetry-audit`. The name contains no term from Plugin Check’s trademark list |
 | At most 5 tags, short description at most 150 characters | `readme.txt` | Tags `security, seo, security scanner, site audit, ai`; short description 137 characters |
 | `Tested up to:` is the current WordPress major after a real test in it | `readme.txt` | `7.2`, raised after the tests in WordPress 7.2-RC3 on 2026-11-30 (WordPress Playground: every flow end to end on PHP 7.4 and 8.5, a multisite network, Plugin Check 2.2.0, the php-wasm suite on PHP 7.4 to 8.5; no notice from the plugin). Before that `7.1`, set after the Playground test in WordPress 7.1.1 (2026-09-21) |
@@ -20,7 +20,7 @@ Work through this list on the built tree, not on the development checkout.
 | The API key claims are the same everywhere (stored verbatim in the options table, displayed masked) | `readme.txt` (Description, FAQ), `CHANGELOG.md`, `Sitelemetry_Audit_Settings` | In sync; never describe the stored key as masked or encrypted |
 | The plugin name and slug use the Sitelemetry trademark | submission form | The submitting account must represent Sitelemetry (guideline 17); the review team asks for proof when it cannot link the account to the brand. The slug cannot be changed after approval |
 | Plugin Check passes | test site with the Plugin Check plugin (`wordpress/plugin-check`) | Run in WordPress Playground (Plugin Check, all categories) on 2026-09-21: clean after the 0.1.1 fixes; again on 2026-11-30 with Plugin Check 2.2.0 on WordPress 7.2-RC3 (PHP 8.3) against the built zip: 0 errors and 0 warnings in every category, runtime checks included. WordPress.org runs it again during the upload |
-| Zip built from `.distignore` | `tools/build-zip.mjs` or `wp dist-archive .` | `dist/sitelemetry-audit-0.1.3.zip`; it contains one top-level folder `sitelemetry-audit/` |
+| Zip built from `.distignore` | `tools/build-zip.mjs` or `wp dist-archive .` | `dist/sitelemetry-audit-0.1.4.zip`; it contains one top-level folder `sitelemetry-audit/` |
 | Translations load without `load_plugin_textdomain()` | `includes/class-sitelemetry-audit-i18n.php`, `languages/` | Plugin Check warns about `load_plugin_textdomain()` for WordPress.org plugins, so the plugin relies on language packs and offers its bundled `.mo` files only when no pack is installed: through the `lang_dir_for_domain` filter (WordPress 6.6+) or `load_textdomain()` on `init` (6.0 to 6.5); see `TRANSLATIONS.md` |
 
 The zip must not contain `tests/`, `docs/`, `tools/`, `CHANGELOG.md` or another zip; `.distignore` excludes them.

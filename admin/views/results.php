@@ -175,6 +175,18 @@ $sitelemetry_audit_cta      = $view['verification'];
 					<a class="button button-primary" href="<?php echo esc_url( $view['verification_url'] ); ?>"><?php esc_html_e( 'Verify this site', 'sitelemetry-audit' ); ?></a>
 					<a class="button" href="<?php echo esc_url( $view['app_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Verified Domains in the app', 'sitelemetry-audit' ); ?></a>
 				</p>
+			<?php elseif ( ! $sitelemetry_audit_cta['verified'] && $sitelemetry_audit_cta['shared_root'] ) : ?>
+				<?php // Another site of the network answers the root of this host: it publishes the file, not this site. ?>
+				<?php
+				$sitelemetry_audit_shared = $sitelemetry_audit_cta;
+				require SITELEMETRY_AUDIT_DIR . 'admin/views/shared-root.php';
+				?>
+				<p>
+					<?php if ( '' !== $sitelemetry_audit_cta['root_admin_url'] ) : ?>
+						<a class="button button-primary" href="<?php echo esc_url( $sitelemetry_audit_cta['root_admin_url'] ); ?>"><?php esc_html_e( 'Verify from the site at the root of the host', 'sitelemetry-audit' ); ?></a>
+					<?php endif; ?>
+					<a class="button" href="<?php echo esc_url( $view['app_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Verified Domains in the app', 'sitelemetry-audit' ); ?></a>
+				</p>
 			<?php elseif ( ! $sitelemetry_audit_cta['verified'] && $sitelemetry_audit_cta['restricted'] ) : ?>
 				<p><?php esc_html_e( 'On a multisite network only a network administrator can publish the verification file for this site. Ask a network administrator, or verify the host in the app with a DNS record.', 'sitelemetry-audit' ); ?></p>
 				<p><a class="button" href="<?php echo esc_url( $view['app_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Verified Domains in the app', 'sitelemetry-audit' ); ?></a></p>
@@ -182,9 +194,10 @@ $sitelemetry_audit_cta      = $view['verification'];
 				<p><?php esc_html_e( 'The audited target is not this WordPress site, so the plugin cannot publish its verification file. Verify it in the app with a DNS record or an HTTP file on that site.', 'sitelemetry-audit' ); ?></p>
 				<p><a class="button" href="<?php echo esc_url( $view['app_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Verified Domains in the app', 'sitelemetry-audit' ); ?></a></p>
 			<?php endif; ?>
+			<?php // How a host verified from the site at its root is renewed is shown on that site's panel, not here. ?>
 			<?php if ( $sitelemetry_audit_cta['renews'] ) : ?>
 				<p class="description"><?php esc_html_e( 'A verification lasts 30 days; the plugin renews it automatically.', 'sitelemetry-audit' ); ?></p>
-			<?php elseif ( ! $sitelemetry_audit_cta['verified'] ) : ?>
+			<?php elseif ( ! $sitelemetry_audit_cta['verified'] && ! $sitelemetry_audit_cta['shared_root'] ) : ?>
 				<p class="description"><?php esc_html_e( 'A verification lasts 30 days and is not renewed automatically. Before it expires, click Reverify in the app, publish the new token and verify again.', 'sitelemetry-audit' ); ?></p>
 			<?php endif; ?>
 		</div>

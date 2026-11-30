@@ -69,6 +69,9 @@ class Sitelemetry_Audit_Verification {
 	 */
 	const RENEW_HOOK = 'sitelemetry_audit_verification_renew';
 
+	/** The latest date the plugin accepts from the service: 9999-12-31 23:59:59 UTC. */
+	const MAX_TIMESTAMP = 253402300799;
+
 	/** Seconds between the expiry and the renewal, and before a retry. */
 	const RENEW_AFTER_EXPIRY = 60;
 	const RETRY_DELAY        = 21600;
@@ -226,6 +229,102 @@ class Sitelemetry_Audit_Verification {
 	}
 
 	/**
+	 * The site of this network that answers the root of this site's host, when
+	 * that is another site, or null.
+	 *
+	 * Sitelemetry fetches the verification file from the root of the host
+	 * (https://<host>/.well-known/sitelemetry-verification.txt). On a subdirectory
+	 * multisite network (sites at example.com/ and example.com/site2/), WordPress
+	 * answers every path of example.com that is not under a subsite's path with the
+	 * site at "/", usually the main site, so a subsite whose home URL has a path
+	 * never receives that request: only the site at the root of the host can
+	 * publish the file. Sites at "/" (the main site, subsites with a mapped domain,
+	 * every site of a subdomain network) answer the root of their own host and are
+	 * not affected, nor is a single-site install in a subdirectory (it gets the
+	 * generic warning, see warnings()).
+	 *
+	 * The site is looked up like WordPress routes a request (get_site_by_path()),
+	 * from the network's site list, which WordPress caches; nothing is kept in a
+	 * static variable, so every site of a switch_to_blog() loop gets its own answer.
+	 *
+	 * @return array|null {
+	 *     @type int    $id     Site ID of the site at the root of the host.
+	 *     @type string $url    Its address (home URL).
+	 *     @type bool   $plugin Whether this plugin is active there (network-wide or on that site).
+	 * }
+	 */
+	public static function root_site() {
+		if ( ! function_exists( 'is_multisite' ) || ! is_multisite() || ! function_exists( 'get_site' ) || ! function_exists( 'get_site_by_path' ) ) {
+			return null;
+		}
+		$path = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		if ( ! is_string( $path ) || '' === trim( $path, '/' ) ) {
+			return null;
+		}
+		$site = get_site();
+		$root = $site ? get_site_by_path( $site->domain, '/' ) : null;
+		if ( ! $root || (int) $root->blog_id === (int) $site->blog_id ) {
+			return null;
+		}
+		$id = (int) $root->blog_id;
+		return array(
+			'id'     => $id,
+			'url'    => get_home_url( $id, '/' ),
+			'plugin' => self::active_on( $id ),
+		);
+	}
+
+	/**
+	 * Whether the root of this site's host belongs to another site of the network
+	 * (a subsite of a subdirectory network, see root_site()). Such a site cannot
+	 * publish the verification file: the panel offers no token form, one-click
+	 * button or file test there, the admin-post handlers refuse before any request,
+	 * and the panel, the results call to action, the dashboard widget and the
+	 * weekly-audit notice point to the site at the root of the host, or to the DNS
+	 * and Search Console methods.
+	 *
+	 * @return bool
+	 */
+	public static function root_answered_by_other_site() {
+		return null !== self::root_site();
+	}
+
+	/**
+	 * Whether this plugin is active on a site of the network: for the whole
+	 * network, or on that site.
+	 *
+	 * @param int $site_id Site ID.
+	 * @return bool
+	 */
+	private static function active_on( $site_id ) {
+		if ( ! function_exists( 'plugin_basename' ) || ! function_exists( 'get_site_option' ) || ! function_exists( 'get_blog_option' ) ) {
+			return false;
+		}
+		$plugin  = plugin_basename( SITELEMETRY_AUDIT_FILE );
+		$network = get_site_option( 'active_sitewide_plugins' );
+		if ( is_array( $network ) && isset( $network[ $plugin ] ) ) {
+			return true;
+		}
+		$active = get_blog_option( (int) $site_id, 'active_plugins' );
+		return is_array( $active ) && in_array( $plugin, $active, true );
+	}
+
+	/**
+	 * The "Verify this site" panel of the site at the root of the host, for a user
+	 * who may publish the verification file, when this plugin is active there;
+	 * otherwise '' (the panel names the site's address instead).
+	 *
+	 * @param array|null $root Result of root_site().
+	 * @return string
+	 */
+	public static function root_verification_url( $root ) {
+		if ( ! is_array( $root ) || empty( $root['plugin'] ) || ! self::current_user_can_publish() ) {
+			return '';
+		}
+		return get_admin_url( $root['id'], 'options-general.php?page=sitelemetry-audit' ) . '#sitelemetry-audit-verify';
+	}
+
+	/**
 	 * Whether a host is an IP address (IPv4, or IPv6 in brackets).
 	 *
 	 * @param string $host Normalized host.
@@ -296,6 +395,9 @@ class Sitelemetry_Audit_Verification {
 		}
 		if ( '' === self::home_host() ) {
 			return new WP_Error( 'no_host', __( 'The site address has no host name.', 'sitelemetry-audit' ) );
+		}
+		if ( self::root_answered_by_other_site() ) {
+			return new WP_Error( 'shared_root', self::shared_root_notice() );
 		}
 		// Whether a user with the verification capability saved it; on a
 		// multisite network only such a token is served (served_token()).
@@ -520,7 +622,11 @@ class Sitelemetry_Audit_Verification {
 	}
 
 	/**
-	 * A Unix timestamp from an ISO 8601 date of the service, or 0.
+	 * A Unix timestamp from an ISO 8601 date of the service, or 0. A date after
+	 * the year 9999 counts as unknown: strtotime() turns a crafted date such as
+	 * "@9223372036854775807" into the largest integer, and adding the renewal
+	 * delay to it would leave the integer range (PHP 8.5 warns when the result
+	 * is cast back to an int).
 	 *
 	 * @param mixed $value Date.
 	 * @return int
@@ -530,7 +636,7 @@ class Sitelemetry_Audit_Verification {
 			return 0;
 		}
 		$time = strtotime( $value );
-		return false === $time ? 0 : (int) $time;
+		return false === $time || $time > self::MAX_TIMESTAMP ? 0 : (int) $time;
 	}
 
 	/**
@@ -740,14 +846,23 @@ class Sitelemetry_Audit_Verification {
 	 * 4. verify: Sitelemetry loads the file and confirms the token.
 	 *
 	 * The outcome is stored (api_state()['last']) so the settings page explains it
-	 * in the viewer's language. "off" means the service has no verification API;
-	 * nothing is recorded as a failure then. The click ends a stop of the automatic
-	 * renewal set by "Remove token" (remove_token()).
+	 * in the viewer's language. "off" means the service has no verification API,
+	 * "shared_root" that another site of the network answers the root of this
+	 * host (root_answered_by_other_site()); nothing is requested or recorded as a
+	 * failure then. The click ends a stop of the automatic renewal set by "Remove
+	 * token" (remove_token()).
 	 *
 	 * @param Sitelemetry_Audit_Verification_Api|null $api Client (default: the stored key).
 	 * @return array { ok: bool, code: string, ... } See one_click_message().
 	 */
 	public static function request_one_click( $api = null ) {
+		// A token published here would never be fetched.
+		if ( self::root_answered_by_other_site() ) {
+			return array(
+				'ok'   => false,
+				'code' => 'shared_root',
+			);
+		}
 		self::resume_renewal();
 		$api = self::api( $api );
 		if ( ! $api->has_key() ) {
@@ -1204,6 +1319,17 @@ class Sitelemetry_Audit_Verification {
 	}
 
 	/**
+	 * Why this site cannot publish the verification file when another site of the
+	 * network answers the root of its host (root_answered_by_other_site()): the
+	 * notice after a refused click, save or test.
+	 *
+	 * @return string
+	 */
+	public static function shared_root_notice() {
+		return __( 'This site cannot publish the verification file: on this network the root of its host, where Sitelemetry fetches the file, is answered by another site. How to verify the host instead is shown under Verify this site.', 'sitelemetry-audit' );
+	}
+
+	/**
 	 * The message of a one-click outcome in the current user's language: what
 	 * happened and how to fix it. Built from the stored code and values, so each
 	 * viewer reads it in their own language.
@@ -1300,10 +1426,17 @@ class Sitelemetry_Audit_Verification {
 	 * Why Sitelemetry probably cannot verify this host through the file, if a
 	 * reason is visible from WordPress.
 	 *
+	 * For this site's own address on a subdirectory subsite of a multisite network
+	 * (root_answered_by_other_site()), the panel explains instead that another
+	 * site answers the root of the host, so the subdirectory warning (which says
+	 * the root usually does not reach WordPress) and the port warning (which
+	 * points to Test the file, offered only by the site at the root) are left out.
+	 *
 	 * @param string|null $home_url Home URL (default home_url('/')).
 	 * @return string[] Warnings.
 	 */
 	public static function warnings( $home_url = null ) {
+		$shared   = null === $home_url && self::root_answered_by_other_site();
 		$home_url = null === $home_url ? home_url( '/' ) : $home_url;
 		$host     = self::home_host( $home_url );
 		$path     = wp_parse_url( (string) $home_url, PHP_URL_PATH );
@@ -1313,14 +1446,14 @@ class Sitelemetry_Audit_Verification {
 		if ( 'localhost' === $host || $private || preg_match( '/\.(?:localhost|local|test|invalid|example|internal|lan|home\.arpa)$/', $host ) ) {
 			$warnings[] = __( 'This site address is not reachable from the internet (a local, private or test host). Sitelemetry verifies only public hosts, so the file cannot verify it.', 'sitelemetry-audit' );
 		}
-		if ( is_string( $path ) && '' !== trim( $path, '/' ) ) {
+		if ( ! $shared && is_string( $path ) && '' !== trim( $path, '/' ) ) {
 			$warnings[] = __( 'WordPress runs in a subdirectory of this host. Sitelemetry fetches the file from the root of the host, which usually does not reach WordPress here; use the DNS method instead, or place the file at the root of the host.', 'sitelemetry-audit' );
 		}
 		if ( 'http' === strtolower( (string) wp_parse_url( (string) $home_url, PHP_URL_SCHEME ) ) ) {
 			$warnings[] = __( 'This site address uses http://. Sitelemetry fetches the file over https:// unless the domain was added in the app with an http:// address.', 'sitelemetry-audit' );
 		}
 		$port = self::custom_port( $home_url );
-		if ( null !== $port ) {
+		if ( ! $shared && null !== $port ) {
 			/* translators: %d: port number of the site address. */
 			$warnings[] = sprintf( __( 'This site address uses port %d. Sitelemetry fetches the file from the default port of the host (443 for https://, 80 for http://), so the file must also be reachable there; Test the file checks that address.', 'sitelemetry-audit' ), $port );
 		}
@@ -1565,6 +1698,11 @@ class Sitelemetry_Audit_Verification {
 	 * helper is true when the plugin can publish the file for the target (it is
 	 * this site's host) and the current user may do it; restricted is true when
 	 * the target is this site's host but only a network administrator may.
+	 * shared_root is true when the target is this site's host but another site of
+	 * the network answers the root of that host (root_answered_by_other_site()):
+	 * then neither helper nor restricted is set, root_url is the address of that
+	 * site, root_admin_url its "Verify this site" panel for a user who may publish
+	 * there (or '') and root_plugin whether this plugin is active there.
 	 * one_click is true when the helper can verify with one click (the service is
 	 * known to have the verification API). renews is true when the plugin then
 	 * renews the verification by itself: after a click, or for a verification it
@@ -1573,10 +1711,10 @@ class Sitelemetry_Audit_Verification {
 	 * the result was produced: the call to action then only asks to run the audit
 	 * again.
 	 *
-	 * Reads only stored state: no request leaves the site.
+	 * Reads only stored state and the network's site list: no request leaves the site.
 	 *
 	 * @param array $model Result model.
-	 * @return array|null { renew: bool, text: string, helper: bool, restricted: bool, host: string, one_click: bool, renews: bool, verified: bool }
+	 * @return array|null { renew: bool, text: string, helper: bool, restricted: bool, shared_root: bool, root_url: string, root_admin_url: string, root_plugin: bool, host: string, one_click: bool, renews: bool, verified: bool }
 	 */
 	public static function call_to_action( array $model ) {
 		$reason = isset( $model['reason'] ) ? $model['reason'] : '';
@@ -1596,28 +1734,40 @@ class Sitelemetry_Audit_Verification {
 		}
 		$target    = isset( $model['target'] ) ? (string) $model['target'] : '';
 		$own       = self::target_is_this_site( $target );
-		$helper    = $own && self::current_user_can_publish();
+		$root      = $own ? self::root_site() : null;
+		$helper    = $own && null === $root && self::current_user_can_publish();
 		$host      = self::normalize_host( (string) wp_parse_url( $target, PHP_URL_HOST ) );
 		$renew     = 'target_reverification_required' === $reason;
 		$one_click = $helper && 'on' === self::one_click_state( null, false );
 		$stopped   = ! self::stored()['renew'];
 		$verified  = $own ? self::verified_state() : null;
 		$finished  = isset( $model['finished_at'] ) ? (int) $model['finished_at'] : 0;
+		$where     = array(
+			'helper'         => $helper,
+			'restricted'     => $own && null === $root && ! $helper,
+			'shared_root'    => null !== $root,
+			'root_url'       => null === $root ? '' : $root['url'],
+			'root_admin_url' => self::root_verification_url( $root ),
+			'root_plugin'    => null !== $root && $root['plugin'],
+		);
 		if ( null !== $verified && $verified['verified_at'] > 0 && $verified['verified_at'] >= $finished ) {
 			$text = $verified['expires_at'] > 0
 				/* translators: 1: host name, 2: date and time the verification expires. */
 				? sprintf( __( 'Ownership of %1$s is verified (valid until %2$s). Run the audit again to include the checks that need verification.', 'sitelemetry-audit' ), $host, self::format_time( $verified['expires_at'] ) )
 				/* translators: %s: host name. */
 				: sprintf( __( 'Ownership of %s is verified. Run the audit again to include the checks that need verification.', 'sitelemetry-audit' ), $host );
-			return array(
-				'renew'      => false,
-				'text'       => $text,
-				'helper'     => $helper,
-				'restricted' => $own && ! $helper,
-				'host'       => $host,
-				'one_click'  => $one_click,
-				'renews'     => $one_click && ! $stopped,
-				'verified'   => true,
+			return array_merge(
+				array(
+					'renew' => false,
+					'text'  => $text,
+					'host'  => $host,
+				),
+				$where,
+				array(
+					'one_click' => $one_click,
+					'renews'    => $one_click && ! $stopped,
+					'verified'  => true,
+				)
 			);
 		}
 		// A click on Verify this site ends a stop, so a first verification by one
@@ -1626,6 +1776,11 @@ class Sitelemetry_Audit_Verification {
 		if ( $renew && $renews ) {
 			/* translators: %s: host name. */
 			$text = sprintf( __( 'The ownership verification of %s has expired. The plugin renews it automatically in the background; to renew it now, open Verify this site.', 'sitelemetry-audit' ), $host );
+		} elseif ( $renew && null !== $root ) {
+			// Whether the site at the root of the host renews it is not known here;
+			// the call to action says where to verify again.
+			/* translators: %s: host name. */
+			$text = sprintf( __( 'The ownership verification of %s has expired.', 'sitelemetry-audit' ), $host );
 		} elseif ( $renew ) {
 			/* translators: %s: host name. */
 			$text = sprintf( __( 'The ownership verification of %s has expired. Verification lasts 30 days and is not renewed automatically: click Reverify in the app, then publish the new token and verify again.', 'sitelemetry-audit' ), $host );
@@ -1639,15 +1794,18 @@ class Sitelemetry_Audit_Verification {
 			/* translators: %s: host name. */
 			$text = sprintf( __( 'Some checks run only after ownership of %s is verified.', 'sitelemetry-audit' ), $host );
 		}
-		return array(
-			'renew'      => $renew,
-			'text'       => $text,
-			'helper'     => $helper,
-			'restricted' => $own && ! $helper,
-			'host'       => $host,
-			'one_click'  => $one_click,
-			'renews'     => $renews,
-			'verified'   => false,
+		return array_merge(
+			array(
+				'renew' => $renew,
+				'text'  => $text,
+				'host'  => $host,
+			),
+			$where,
+			array(
+				'one_click' => $one_click,
+				'renews'    => $renews,
+				'verified'  => false,
+			)
 		);
 	}
 }
