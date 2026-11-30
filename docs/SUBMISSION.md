@@ -12,14 +12,14 @@ Work through this list on the built tree, not on the development checkout.
 | `Stable tag:` equals the `Version:` header | `readme.txt`, `sitelemetry-audit.php` | Both `0.1.3` (and `SITELEMETRY_AUDIT_VERSION`) |
 | The readme title equals the `Plugin Name` header (Plugin Check `mismatched_plugin_name`) | `readme.txt`, `sitelemetry-audit.php` | Both `Sitelemetry Audit – Security, SEO & AI Readiness Scanner` since 0.1.3; the slug stays `sitelemetry-audit`. The name contains no term from Plugin Check’s trademark list |
 | At most 5 tags, short description at most 150 characters | `readme.txt` | Tags `security, seo, security scanner, site audit, ai`; short description 137 characters |
-| `Tested up to:` is the current WordPress major after a real test in it | `readme.txt` | `7.1`, set after the Playground test in WordPress 7.1.1 (2026-09-21) |
+| `Tested up to:` is the current WordPress major after a real test in it | `readme.txt` | `7.2`, raised after the tests in WordPress 7.2-RC3 on 2026-11-30 (WordPress Playground: every flow end to end on PHP 7.4 and 8.5, a multisite network, Plugin Check 2.2.0, the php-wasm suite on PHP 7.4 to 8.5; no notice from the plugin). Before that `7.1`, set after the Playground test in WordPress 7.1.1 (2026-09-21) |
 | `Requires at least: 6.0`, `Requires PHP: 7.4` | `readme.txt`, `sitelemetry-audit.php` | Set |
 | `Plugin URI` and `Author URI` differ | `sitelemetry-audit.php` | Plugin URI = the GitHub repository, Author URI = sitelemetry.com. The upload form rejects identical values ("Your plugin and author URIs are the same") |
 | External service disclosure with links to the terms and the privacy policy | `readme.txt`, Description and Privacy | Written; links to https://sitelemetry.com/terms and https://sitelemetry.com/privacy |
 | The Privacy section names everything the requests actually carry, including the User-Agent | `readme.txt` Privacy, `Sitelemetry_Audit_Client::user_agent()` | In sync: the header is `sitelemetry-audit-wordpress/VERSION` and discloses nothing about the site (no WordPress version). Re-check both whenever either changes |
 | The API key claims are the same everywhere (stored verbatim in the options table, displayed masked) | `readme.txt` (Description, FAQ), `CHANGELOG.md`, `Sitelemetry_Audit_Settings` | In sync; never describe the stored key as masked or encrypted |
 | The plugin name and slug use the Sitelemetry trademark | submission form | The submitting account must represent Sitelemetry (guideline 17); the review team asks for proof when it cannot link the account to the brand. The slug cannot be changed after approval |
-| Plugin Check passes | test site with the Plugin Check plugin (`wordpress/plugin-check`) | Run in WordPress Playground (Plugin Check, all categories) on 2026-09-21: clean after the 0.1.1 fixes; WordPress.org runs it again during the upload |
+| Plugin Check passes | test site with the Plugin Check plugin (`wordpress/plugin-check`) | Run in WordPress Playground (Plugin Check, all categories) on 2026-09-21: clean after the 0.1.1 fixes; again on 2026-11-30 with Plugin Check 2.2.0 on WordPress 7.2-RC3 (PHP 8.3) against the built zip: 0 errors and 0 warnings in every category, runtime checks included. WordPress.org runs it again during the upload |
 | Zip built from `.distignore` | `tools/build-zip.mjs` or `wp dist-archive .` | `dist/sitelemetry-audit-0.1.3.zip`; it contains one top-level folder `sitelemetry-audit/` |
 | Translations load without `load_plugin_textdomain()` | `includes/class-sitelemetry-audit-i18n.php`, `languages/` | Plugin Check warns about `load_plugin_textdomain()` for WordPress.org plugins, so the plugin relies on language packs and offers its bundled `.mo` files only when no pack is installed: through the `lang_dir_for_domain` filter (WordPress 6.6+) or `load_textdomain()` on `init` (6.0 to 6.5); see `TRANSLATIONS.md` |
 
@@ -84,6 +84,24 @@ The SVN password lives only in the repository secret `WPORG_SVN_PASSWORD` (gener
 WordPress.org profile under Account & Security; it is not the account password). The directory picks
 up the new stable tag within minutes.
 
+### Readme-only updates (no new version)
+
+The directory reads the readme of the stable tag (`tags/<Stable tag>/readme.txt`), not the one in
+`trunk/`, so a readme change such as a new `Tested up to:` value must reach both. "Deploy to
+WordPress.org" cannot do that (it refuses an existing tag), so it goes through the GitHub workflow
+**Update readme on WordPress.org** (`.github/workflows/update-wordpress-org-readme.yml`):
+
+1. Change `readme.txt` on `main` (and nothing that belongs to an unreleased version: the workflow
+   copies the whole file).
+2. Actions tab -> Update readme on WordPress.org -> Run workflow with `dry_run` ticked. It checks out
+   only `trunk/readme.txt` and `tags/<Stable tag>/readme.txt`, refuses to run when the stable tag on
+   WordPress.org is a different version, and prints the `svn diff`.
+3. Re-run with `dry_run` unticked. It commits both files in one commit. No new version is offered to
+   sites; the plugin page and the plugins API show the change within minutes.
+
+If Release Confirmation is ever enabled for the plugin, released tags can no longer be changed and a
+readme change needs a new version.
+
 ## 7. Directory assets
 
 Kept in `.wordpress-org/` of this repository (excluded from the zip by `.distignore`) and copied to the `assets/` folder of the SVN repository (not inside the plugin):
@@ -116,4 +134,4 @@ Never show a real API key or verification token: the settings page masks the key
 1. Bump `Version:` in `sitelemetry-audit.php`, `SITELEMETRY_AUDIT_VERSION`, `Stable tag:` in `readme.txt`; add the changelog entry to `readme.txt` and `CHANGELOG.md`.
 2. Regenerate `languages/sitelemetry-audit.pot`, run `node make-mo.mjs --sync` and translate new strings, compile with `node make-mo.mjs`, run the tests, build the zip. After the release, import the `.po` files into translate.wordpress.org (`TRANSLATIONS.md`).
 3. Copy the built files over `trunk/`, `svn cp trunk tags/VERSION`, commit. The directory picks up the new stable tag within minutes.
-4. After each WordPress release, test and raise `Tested up to:` in `trunk/readme.txt` (a commit to trunk is enough).
+4. For each WordPress major, test with its release candidate and raise `Tested up to:` (to the RC's major version, never higher) in `trunk/readme.txt` and in the stable tag's `readme.txt` through **Update readme on WordPress.org** (section 6). A commit to trunk alone is not enough: the directory reads the stable tag's readme.
