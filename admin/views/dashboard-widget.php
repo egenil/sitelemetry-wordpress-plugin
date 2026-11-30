@@ -84,6 +84,9 @@ $sitelemetry_audit_model = $view['model'];
 					<p>
 						<?php if ( $view['verification']['helper'] ) : ?>
 							<a href="<?php echo esc_url( $view['verification_url'] ); ?>"><?php echo esc_html( $view['verification']['renew'] ? __( 'Renew the verification', 'sitelemetry-audit' ) : __( 'Verify this site', 'sitelemetry-audit' ) ); ?></a>
+						<?php elseif ( $view['verification']['shared_root'] && '' !== $view['verification']['root_admin_url'] ) : ?>
+							<?php // Another site of the network answers the root of this host and publishes the file. ?>
+							<a href="<?php echo esc_url( $view['verification']['root_admin_url'] ); ?>"><?php esc_html_e( 'Verify from the site at the root of the host', 'sitelemetry-audit' ); ?></a>
 						<?php else : ?>
 							<a href="<?php echo esc_url( $view['app_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Verified Domains in the app', 'sitelemetry-audit' ); ?></a>
 						<?php endif; ?>
@@ -91,7 +94,7 @@ $sitelemetry_audit_model = $view['model'];
 				<?php endif; ?>
 				<?php if ( $view['verification']['renews'] ) : ?>
 					<p class="description"><?php esc_html_e( 'A verification lasts 30 days; the plugin renews it automatically.', 'sitelemetry-audit' ); ?></p>
-				<?php elseif ( ! $view['verification']['verified'] ) : ?>
+				<?php elseif ( ! $view['verification']['verified'] && ! $view['verification']['shared_root'] ) : ?>
 					<p class="description"><?php esc_html_e( 'A verification lasts 30 days and is not renewed automatically.', 'sitelemetry-audit' ); ?></p>
 				<?php endif; ?>
 			</div>

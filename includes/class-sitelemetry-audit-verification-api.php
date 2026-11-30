@@ -45,6 +45,16 @@ class Sitelemetry_Audit_Verification_Api {
 	const ERROR_TRANSPORT = 'sitelemetry_verification_transport';
 
 	/**
+	 * Bounds of the numbers in an error answer. A wait (retryAfter, or the
+	 * Retry-After header) is capped at one day; an HTTP status outside 100 to 999
+	 * or a limit outside 0 to MAX_LIMIT is ignored.
+	 */
+	const MAX_RETRY_AFTER = 86400;
+	const MIN_HTTP_STATUS = 100;
+	const MAX_HTTP_STATUS = 999;
+	const MAX_LIMIT       = 1000000;
+
+	/**
 	 * MCP API key. Never logged or echoed.
 	 *
 	 * @var string
@@ -206,11 +216,10 @@ class Sitelemetry_Audit_Verification_Api {
 			return $decoded;
 		}
 		if ( $object && isset( $decoded['code'] ) && is_string( $decoded['code'] ) && '' !== $decoded['code'] ) {
-			$retry = isset( $decoded['retryAfter'] ) && is_numeric( $decoded['retryAfter'] ) ? (int) $decoded['retryAfter'] : null;
+			$retry = isset( $decoded['retryAfter'] ) ? self::wait_seconds( $decoded['retryAfter'] ) : null;
 			if ( null === $retry ) {
 				$header = wp_remote_retrieve_header( $response, 'retry-after' );
-				$header = is_array( $header ) ? reset( $header ) : $header;
-				$retry  = is_numeric( $header ) ? (int) $header : null;
+				$retry  = self::wait_seconds( is_array( $header ) ? reset( $header ) : $header );
 			}
 			return new WP_Error(
 				self::ERROR_API,
@@ -219,9 +228,9 @@ class Sitelemetry_Audit_Verification_Api {
 					'http'        => $status,
 					'code'        => strtolower( substr( preg_replace( '/[^A-Za-z0-9_]/', '_', $decoded['code'] ), 0, 64 ) ),
 					'reason'      => isset( $decoded['reason'] ) && is_string( $decoded['reason'] ) ? sanitize_key( $decoded['reason'] ) : '',
-					'http_status' => isset( $decoded['httpStatus'] ) && is_numeric( $decoded['httpStatus'] ) ? (int) $decoded['httpStatus'] : null,
-					'retry_after' => null === $retry ? null : max( 0, $retry ),
-					'limit'       => isset( $decoded['limit'] ) && is_numeric( $decoded['limit'] ) ? (int) $decoded['limit'] : null,
+					'http_status' => isset( $decoded['httpStatus'] ) ? self::int_between( $decoded['httpStatus'], self::MIN_HTTP_STATUS, self::MAX_HTTP_STATUS ) : null,
+					'retry_after' => $retry,
+					'limit'       => isset( $decoded['limit'] ) ? self::int_between( $decoded['limit'], 0, self::MAX_LIMIT ) : null,
 					'url'         => isset( $decoded['url'] ) && is_string( $decoded['url'] ) ? Sitelemetry_Audit_Outcome::clip( $decoded['url'], 300 ) : '',
 				)
 			);
@@ -243,6 +252,43 @@ class Sitelemetry_Audit_Verification_Api {
 				'url'         => '',
 			)
 		);
+	}
+
+	/**
+	 * A wait in seconds from an error answer, or null when it is not a number:
+	 * from 0 to MAX_RETRY_AFTER, capped before the integer cast, so a crafted
+	 * value such as 1e30 or "1e400" never reaches the cast (PHP 8.5 warns when a
+	 * float beyond the integer range is cast) and the retry time stays a valid
+	 * timestamp.
+	 *
+	 * @param mixed $value retryAfter, or the Retry-After header.
+	 * @return int|null
+	 */
+	private static function wait_seconds( $value ) {
+		if ( is_string( $value ) && is_numeric( $value ) ) {
+			$value = (float) $value;
+		}
+		if ( is_int( $value ) ) {
+			return max( 0, min( self::MAX_RETRY_AFTER, $value ) );
+		}
+		if ( ! is_float( $value ) || is_nan( $value ) ) {
+			return null;
+		}
+		return (int) max( 0, min( self::MAX_RETRY_AFTER, $value ) );
+	}
+
+	/**
+	 * A whole number from an error answer when it lies between $min and $max,
+	 * otherwise null (see Sitelemetry_Audit_Outcome::int_or_null()).
+	 *
+	 * @param mixed $value Value.
+	 * @param int   $min   Smallest accepted value.
+	 * @param int   $max   Largest accepted value.
+	 * @return int|null
+	 */
+	private static function int_between( $value, $min, $max ) {
+		$number = Sitelemetry_Audit_Outcome::int_or_null( $value );
+		return null !== $number && $number >= $min && $number <= $max ? $number : null;
 	}
 
 	/**

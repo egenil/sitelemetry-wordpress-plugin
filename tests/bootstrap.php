@@ -2,10 +2,13 @@
 /**
  * Test bootstrap.
  *
- * Provides the handful of WordPress functions the pure-PHP classes call (options,
- * transients, translation, escaping, HTTP API, cron) as in-memory stand-ins, an
- * in-process mock of the hosted service with the same behaviour as the reference
- * mock server, and a PHPUnit TestCase shim when PHPUnit is not installed.
+ * Provides the handful of WordPress functions the pure-PHP classes call (options
+ * with the update_option_{$option} hook of callbacks added with add_action(),
+ * transients, translation, escaping, HTTP API, cron, and the sites of a multisite
+ * network with switch_to_blog(), per-site stores, a second network and the object
+ * cache flush) as in-memory stand-ins, an in-process mock of the hosted service
+ * with the same behaviour as the reference mock server, and a PHPUnit TestCase
+ * shim when PHPUnit is not installed.
  *
  * Run with PHPUnit:  phpunit --bootstrap tests/bootstrap.php tests
  * Run without:       php tests/run.php
@@ -17,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', dirname( __DIR__ ) . '/' );
 }
 if ( ! defined( 'SITELEMETRY_AUDIT_VERSION' ) ) {
-	define( 'SITELEMETRY_AUDIT_VERSION', '0.1.3' );
+	define( 'SITELEMETRY_AUDIT_VERSION', '0.1.4' );
 }
 if ( ! defined( 'SITELEMETRY_AUDIT_DIR' ) ) {
 	define( 'SITELEMETRY_AUDIT_DIR', dirname( __DIR__ ) . '/' );
@@ -54,6 +57,21 @@ $GLOBALS['sitelemetry_test_wp_version']      = '6.8';
 $GLOBALS['sitelemetry_test_nonces']          = array();
 $GLOBALS['sitelemetry_test_nonce_ok']        = true;
 $GLOBALS['sitelemetry_test_filters']         = array();
+$GLOBALS['sitelemetry_test_hooks']           = array();
+// Multisite: the current site, the other sites of the network with their own
+// stores (sitelemetry_test_add_site()), the switch_to_blog() stack and the
+// network options. A single-site test never touches them.
+$GLOBALS['sitelemetry_test_blog_id']         = 1;
+$GLOBALS['sitelemetry_test_sites']           = array();
+$GLOBALS['sitelemetry_test_blog_stack']      = array();
+$GLOBALS['sitelemetry_test_site_options']    = array();
+// The current network, whether the object cache can flush its in-memory part
+// (wp_cache_supports( 'flush_runtime' )) and the site that was current at each
+// wp_cache_flush_runtime() call.
+$GLOBALS['sitelemetry_test_network_id']      = 1;
+$GLOBALS['sitelemetry_test_cache_runtime']   = true;
+$GLOBALS['sitelemetry_test_cache_flushes']   = array();
+$GLOBALS['sitelemetry_test_deleted_meta']    = array();
 
 if ( ! class_exists( 'WP_Error' ) ) {
 	/**
@@ -350,11 +368,54 @@ if ( ! function_exists( 'do_action' ) ) {
 }
 if ( ! function_exists( 'add_action' ) ) {
 	/**
-	 * No-op.
+	 * Records the callback. Only update_option() runs recorded callbacks (its
+	 * update_option_{$option} hook); do_action() still just records the call.
 	 *
-	 * @return void
+	 * @param string   $hook_name     Hook.
+	 * @param callable $callback      Callback.
+	 * @param int      $priority      Priority (not used: callbacks run in the order they were added).
+	 * @param int      $accepted_args Number of arguments the callback takes.
+	 * @return true
 	 */
-	function add_action() {}
+	function add_action( $hook_name, $callback, $priority = 10, $accepted_args = 1 ) {
+		$GLOBALS['sitelemetry_test_hooks'][ $hook_name ][] = array( $callback, (int) $accepted_args );
+		return true;
+	}
+}
+if ( ! function_exists( 'remove_action' ) ) {
+	/**
+	 * Removes a callback add_action() recorded.
+	 *
+	 * @param string   $hook_name Hook.
+	 * @param callable $callback  Callback.
+	 * @param int      $priority  Priority (not used).
+	 * @return bool
+	 */
+	function remove_action( $hook_name, $callback, $priority = 10 ) {
+		$hooks = isset( $GLOBALS['sitelemetry_test_hooks'][ $hook_name ] ) ? $GLOBALS['sitelemetry_test_hooks'][ $hook_name ] : array();
+		foreach ( $hooks as $index => $row ) {
+			if ( $row[0] === $callback ) {
+				unset( $GLOBALS['sitelemetry_test_hooks'][ $hook_name ][ $index ] );
+				return true;
+			}
+		}
+		return false;
+	}
+}
+
+/**
+ * Runs the callbacks add_action() recorded for a hook, each with as many of
+ * $args as it accepts.
+ *
+ * @param string $hook_name Hook.
+ * @param array  $args      Arguments.
+ * @return void
+ */
+function sitelemetry_test_run_hooks( $hook_name, array $args ) {
+	$hooks = isset( $GLOBALS['sitelemetry_test_hooks'][ $hook_name ] ) ? $GLOBALS['sitelemetry_test_hooks'][ $hook_name ] : array();
+	foreach ( $hooks as $row ) {
+		call_user_func_array( $row[0], array_slice( $args, 0, $row[1] ) );
+	}
 }
 if ( ! function_exists( 'add_filter' ) ) {
 	/**
@@ -396,7 +457,9 @@ if ( ! function_exists( 'add_option' ) ) {
 }
 if ( ! function_exists( 'update_option' ) ) {
 	/**
-	 * Option stand-in.
+	 * Option stand-in. As in WordPress, changing an existing option runs the
+	 * update_option_{$option} callbacks with the old value, the new value and
+	 * the option name.
 	 *
 	 * @param string $name     Name.
 	 * @param mixed  $value    Value.
@@ -404,7 +467,12 @@ if ( ! function_exists( 'update_option' ) ) {
 	 * @return bool
 	 */
 	function update_option( $name, $value, $autoload = null ) {
+		$exists    = array_key_exists( $name, $GLOBALS['sitelemetry_test_options'] );
+		$old_value = $exists ? $GLOBALS['sitelemetry_test_options'][ $name ] : false;
 		$GLOBALS['sitelemetry_test_options'][ $name ] = $value;
+		if ( $exists && $old_value !== $value ) {
+			sitelemetry_test_run_hooks( 'update_option_' . $name, array( $old_value, $value, $name ) );
+		}
 		return true;
 	}
 }
@@ -849,6 +917,317 @@ if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
 }
 
 /**
+ * The per-site stores of the stand-ins: every site of an in-memory network has
+ * its own options, transients, cron events, user options and home URL, and
+ * switch_to_blog() swaps them in, as WordPress switches tables.
+ *
+ * @return string[]
+ */
+function sitelemetry_test_site_stores() {
+	return array( 'options', 'transients', 'cron', 'user_options', 'home' );
+}
+
+/**
+ * Copies the current stores into the record of site $id.
+ *
+ * @param int $id Site ID.
+ * @return void
+ */
+function sitelemetry_test_save_site( $id ) {
+	foreach ( sitelemetry_test_site_stores() as $store ) {
+		$GLOBALS['sitelemetry_test_sites'][ $id ][ $store ] = $GLOBALS[ 'sitelemetry_test_' . $store ];
+	}
+}
+
+/**
+ * Makes site $id the current site with its stores.
+ *
+ * @param int $id Site ID.
+ * @return void
+ */
+function sitelemetry_test_load_site( $id ) {
+	$site = isset( $GLOBALS['sitelemetry_test_sites'][ $id ] ) ? $GLOBALS['sitelemetry_test_sites'][ $id ] : array();
+	foreach ( sitelemetry_test_site_stores() as $store ) {
+		$GLOBALS[ 'sitelemetry_test_' . $store ] = isset( $site[ $store ] ) ? $site[ $store ] : ( 'home' === $store ? 'https://example.test' : array() );
+	}
+	$GLOBALS['sitelemetry_test_blog_id'] = (int) $id;
+}
+
+/**
+ * Adds a site to the in-memory network: its domain and path come from its home
+ * URL (a port stays in the domain, as wp_blogs keeps it). Site 1 is the current
+ * site when a test starts, so its options are the current ones. A site of
+ * another network of a multi-network install gets that network's ID.
+ *
+ * @param int    $id         Site ID.
+ * @param string $home       Home URL without a trailing slash, for example https://example.org/site2.
+ * @param array  $options    Options of the site.
+ * @param int    $network_id Network ID (wp_blogs.site_id).
+ * @return void
+ */
+function sitelemetry_test_add_site( $id, $home, array $options = array(), $network_id = 1 ) {
+	$port   = parse_url( $home, PHP_URL_PORT ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+	$path   = trim( (string) parse_url( $home, PHP_URL_PATH ), '/' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+	$record = array(
+		'domain'     => parse_url( $home, PHP_URL_HOST ) . ( $port ? ':' . $port : '' ), // phpcs:ignore WordPress.WP.AlternativeFunctions.parse_url_parse_url
+		'path'       => '' === $path ? '/' : '/' . $path . '/',
+		'network_id' => (int) $network_id,
+	);
+	if ( (int) $id === $GLOBALS['sitelemetry_test_blog_id'] ) {
+		$GLOBALS['sitelemetry_test_home']    = $home;
+		$GLOBALS['sitelemetry_test_options'] = array_merge( $GLOBALS['sitelemetry_test_options'], $options );
+	} else {
+		$record = array_merge(
+			$record,
+			array(
+				'home'         => $home,
+				'options'      => $options,
+				'transients'   => array(),
+				'cron'         => array(),
+				'user_options' => array(),
+			)
+		);
+	}
+	$GLOBALS['sitelemetry_test_sites'][ (int) $id ] = array_merge( isset( $GLOBALS['sitelemetry_test_sites'][ (int) $id ] ) ? $GLOBALS['sitelemetry_test_sites'][ (int) $id ] : array(), $record );
+	ksort( $GLOBALS['sitelemetry_test_sites'] );
+}
+
+/**
+ * A store of another site, without switching to it (for assertions).
+ *
+ * @param int    $id    Site ID.
+ * @param string $store options | transients | cron | user_options | home.
+ * @return mixed
+ */
+function sitelemetry_test_site_store( $id, $store ) {
+	if ( (int) $id === $GLOBALS['sitelemetry_test_blog_id'] ) {
+		return $GLOBALS[ 'sitelemetry_test_' . $store ];
+	}
+	return isset( $GLOBALS['sitelemetry_test_sites'][ $id ][ $store ] ) ? $GLOBALS['sitelemetry_test_sites'][ $id ][ $store ] : array();
+}
+
+if ( ! function_exists( 'get_current_blog_id' ) ) {
+	/**
+	 * Current site ID.
+	 *
+	 * @return int
+	 */
+	function get_current_blog_id() {
+		return $GLOBALS['sitelemetry_test_blog_id'];
+	}
+}
+if ( ! function_exists( 'switch_to_blog' ) ) {
+	/**
+	 * Switches to another site of the in-memory network.
+	 *
+	 * @param int $new_blog_id Site ID.
+	 * @return true
+	 */
+	function switch_to_blog( $new_blog_id ) {
+		$GLOBALS['sitelemetry_test_blog_stack'][] = $GLOBALS['sitelemetry_test_blog_id'];
+		sitelemetry_test_save_site( $GLOBALS['sitelemetry_test_blog_id'] );
+		sitelemetry_test_load_site( (int) $new_blog_id );
+		return true;
+	}
+}
+if ( ! function_exists( 'restore_current_blog' ) ) {
+	/**
+	 * Switches back to the site before the last switch_to_blog().
+	 *
+	 * @return bool
+	 */
+	function restore_current_blog() {
+		if ( array() === $GLOBALS['sitelemetry_test_blog_stack'] ) {
+			return false;
+		}
+		$previous = array_pop( $GLOBALS['sitelemetry_test_blog_stack'] );
+		sitelemetry_test_save_site( $GLOBALS['sitelemetry_test_blog_id'] );
+		sitelemetry_test_load_site( $previous );
+		return true;
+	}
+}
+if ( ! function_exists( 'get_sites' ) ) {
+	/**
+	 * Sites of the in-memory network (fields, number, domain, path and network_id
+	 * arguments; network_id 0 or absent means every network, as in WP_Site_Query).
+	 *
+	 * @param array $args Arguments.
+	 * @return array Site IDs or site objects.
+	 */
+	function get_sites( $args = array() ) {
+		$ids = array_keys( $GLOBALS['sitelemetry_test_sites'] );
+		if ( array() === $ids ) {
+			$ids = array( $GLOBALS['sitelemetry_test_blog_id'] );
+		}
+		$out = array();
+		foreach ( $ids as $id ) {
+			$site = get_site( $id );
+			if ( ( isset( $args['domain'] ) && ( ! $site || $site->domain !== $args['domain'] ) ) || ( isset( $args['path'] ) && ( ! $site || $site->path !== $args['path'] ) ) ) {
+				continue;
+			}
+			if ( ! empty( $args['network_id'] ) && (int) $args['network_id'] !== ( $site ? (int) $site->site_id : 1 ) ) {
+				continue;
+			}
+			$out[] = isset( $args['fields'] ) && 'ids' === $args['fields'] ? (int) $id : $site;
+		}
+		return empty( $args['number'] ) ? $out : array_slice( $out, 0, (int) $args['number'] );
+	}
+}
+if ( ! function_exists( 'get_site' ) ) {
+	/**
+	 * A site of the in-memory network, or null.
+	 *
+	 * @param int|object|null $site Site ID or object (default: the current site).
+	 * @return object|null { blog_id: string, domain: string, path: string, site_id: string (network ID) }
+	 */
+	function get_site( $site = null ) {
+		$id = null === $site ? $GLOBALS['sitelemetry_test_blog_id'] : (int) ( is_object( $site ) ? $site->blog_id : $site );
+		if ( ! isset( $GLOBALS['sitelemetry_test_sites'][ $id ]['domain'] ) ) {
+			return null;
+		}
+		$record = $GLOBALS['sitelemetry_test_sites'][ $id ];
+		return (object) array(
+			'blog_id' => (string) $id,
+			'domain'  => $record['domain'],
+			'path'    => $record['path'],
+			'site_id' => (string) ( isset( $record['network_id'] ) ? $record['network_id'] : 1 ),
+		);
+	}
+}
+if ( ! function_exists( 'get_site_by_path' ) ) {
+	/**
+	 * The site at exactly this domain (or the domain without www.) and path, or false.
+	 *
+	 * @param string $domain Domain.
+	 * @param string $path   Path.
+	 * @return object|false
+	 */
+	function get_site_by_path( $domain, $path ) {
+		$domains = array( $domain );
+		if ( 0 === strpos( $domain, 'www.' ) ) {
+			$domains[] = substr( $domain, 4 );
+		}
+		foreach ( array_keys( $GLOBALS['sitelemetry_test_sites'] ) as $id ) {
+			$site = get_site( $id );
+			if ( $site && in_array( $site->domain, $domains, true ) && $site->path === $path ) {
+				return $site;
+			}
+		}
+		return false;
+	}
+}
+if ( ! function_exists( 'get_home_url' ) ) {
+	/**
+	 * Home URL of a site of the in-memory network.
+	 *
+	 * @param int|null $blog_id Site ID (default: the current site).
+	 * @param string   $path    Path.
+	 * @return string
+	 */
+	function get_home_url( $blog_id = null, $path = '' ) {
+		$home = sitelemetry_test_site_store( null === $blog_id ? $GLOBALS['sitelemetry_test_blog_id'] : (int) $blog_id, 'home' );
+		return ( is_string( $home ) ? $home : '' ) . ( '' !== $path ? '/' . ltrim( $path, '/' ) : '' );
+	}
+}
+if ( ! function_exists( 'get_admin_url' ) ) {
+	/**
+	 * Admin URL of a site of the in-memory network.
+	 *
+	 * @param int|null $blog_id Site ID (default: the current site).
+	 * @param string   $path    Path below wp-admin/.
+	 * @return string
+	 */
+	function get_admin_url( $blog_id = null, $path = '' ) {
+		return get_home_url( $blog_id, 'wp-admin/' . ltrim( $path, '/' ) );
+	}
+}
+if ( ! function_exists( 'get_blog_option' ) ) {
+	/**
+	 * An option of a site of the in-memory network.
+	 *
+	 * @param int    $id            Site ID.
+	 * @param string $option        Option.
+	 * @param mixed  $default_value Default.
+	 * @return mixed
+	 */
+	function get_blog_option( $id, $option, $default_value = false ) {
+		$options = sitelemetry_test_site_store( (int) $id, 'options' );
+		return is_array( $options ) && array_key_exists( $option, $options ) ? $options[ $option ] : $default_value;
+	}
+}
+if ( ! function_exists( 'get_site_option' ) ) {
+	/**
+	 * Network option stand-in.
+	 *
+	 * @param string $option        Option.
+	 * @param mixed  $default_value Default.
+	 * @return mixed
+	 */
+	function get_site_option( $option, $default_value = false ) {
+		return array_key_exists( $option, $GLOBALS['sitelemetry_test_site_options'] ) ? $GLOBALS['sitelemetry_test_site_options'][ $option ] : $default_value;
+	}
+}
+if ( ! function_exists( 'plugin_basename' ) ) {
+	/**
+	 * Plugin basename stand-in: the plugin's folder is sitelemetry-audit.
+	 *
+	 * @param string $file File.
+	 * @return string
+	 */
+	function plugin_basename( $file ) {
+		return 'sitelemetry-audit/' . basename( (string) $file );
+	}
+}
+if ( ! function_exists( 'get_current_network_id' ) ) {
+	/**
+	 * Current network ID (switch_to_blog() does not change it, as in WordPress).
+	 *
+	 * @return int
+	 */
+	function get_current_network_id() {
+		return $GLOBALS['sitelemetry_test_network_id'];
+	}
+}
+if ( ! function_exists( 'wp_cache_supports' ) ) {
+	/**
+	 * Object cache features: flush_runtime when the test allows it.
+	 *
+	 * @param string $feature Feature.
+	 * @return bool
+	 */
+	function wp_cache_supports( $feature ) {
+		return 'flush_runtime' === $feature && $GLOBALS['sitelemetry_test_cache_runtime'];
+	}
+}
+if ( ! function_exists( 'wp_cache_flush_runtime' ) ) {
+	/**
+	 * Records which site was current when the in-memory cache was flushed.
+	 *
+	 * @return bool
+	 */
+	function wp_cache_flush_runtime() {
+		$GLOBALS['sitelemetry_test_cache_flushes'][] = $GLOBALS['sitelemetry_test_blog_id'];
+		return true;
+	}
+}
+if ( ! function_exists( 'delete_metadata' ) ) {
+	/**
+	 * Metadata stand-in: records the type, key and "every object" flag of a deletion.
+	 *
+	 * @param string $meta_type  Object type.
+	 * @param int    $object_id  Object ID.
+	 * @param string $meta_key   Key.
+	 * @param mixed  $meta_value Value.
+	 * @param bool   $delete_all Whether to delete the key of every object.
+	 * @return bool
+	 */
+	function delete_metadata( $meta_type, $object_id, $meta_key, $meta_value = '', $delete_all = false ) {
+		$GLOBALS['sitelemetry_test_deleted_meta'][] = array( $meta_type, $meta_key, $delete_all );
+		return true;
+	}
+}
+
+/**
  * Dispatches an HTTP request to the test handler.
  *
  * @param string $method Method.
@@ -889,6 +1268,15 @@ function sitelemetry_test_reset() {
 	$GLOBALS['sitelemetry_test_nonces']          = array();
 	$GLOBALS['sitelemetry_test_nonce_ok']        = true;
 	$GLOBALS['sitelemetry_test_filters']         = array();
+	$GLOBALS['sitelemetry_test_hooks']           = array();
+	$GLOBALS['sitelemetry_test_blog_id']         = 1;
+	$GLOBALS['sitelemetry_test_sites']           = array();
+	$GLOBALS['sitelemetry_test_blog_stack']      = array();
+	$GLOBALS['sitelemetry_test_site_options']    = array();
+	$GLOBALS['sitelemetry_test_network_id']      = 1;
+	$GLOBALS['sitelemetry_test_cache_runtime']   = true;
+	$GLOBALS['sitelemetry_test_cache_flushes']   = array();
+	$GLOBALS['sitelemetry_test_deleted_meta']    = array();
 }
 
 /**

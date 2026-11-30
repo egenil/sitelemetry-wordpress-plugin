@@ -2,10 +2,10 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Sitelemetry Audit 0.1.3\n"
+"Project-Id-Version: Sitelemetry Audit 0.1.4\n"
 "Report-Msgid-Bugs-To: https://sitelemetry.com\n"
-"POT-Creation-Date: 2026-09-26T18:32:13+00:00\n"
-"PO-Revision-Date: 2026-09-26T00:00:00+00:00\n"
+"POT-Creation-Date: 2026-11-30T06:24:01+00:00\n"
+"PO-Revision-Date: 2026-11-30T00:00:00+00:00\n"
 "Last-Translator: Sitelemetry\n"
 "Language-Team: Spanish (Spain)\n"
 "Language: es_ES\n"
@@ -35,6 +35,10 @@ msgstr "Ejecuta auditorías de Sitelemetry de tu web desde el escritorio de Word
 msgid "https://sitelemetry.com"
 msgstr "https://sitelemetry.com"
 
+#: admin/views/dashboard-widget.php:102 admin/views/weekly-notice.php:36
+msgid "View results"
+msgstr "Ver resultados"
+
 #: admin/views/dashboard-widget.php:18
 msgid "Connect your Sitelemetry account to audit this site for security, SEO and performance issues."
 msgstr "Conecta tu cuenta de Sitelemetry para auditar este sitio en busca de problemas de seguridad, SEO y rendimiento."
@@ -55,7 +59,7 @@ msgstr "Todavía no se ha ejecutado ninguna auditoría."
 msgid "Open Sitelemetry"
 msgstr "Abrir Sitelemetry"
 
-#: admin/views/dashboard-widget.php:38 admin/views/results.php:203
+#: admin/views/dashboard-widget.php:38 admin/views/results.php:216
 msgid "Not measured"
 msgstr "No medido"
 
@@ -80,25 +84,25 @@ msgstr "Sin hallazgos"
 msgid "Renew the verification"
 msgstr "Renovar la verificación"
 
-#: admin/views/dashboard-widget.php:86 admin/views/renewal-notice.php:28 admin/views/results.php:175 admin/views/results.php:403 admin/views/settings.php:133 admin/views/settings.php:222 admin/views/weekly-notice.php:31
+#: admin/views/dashboard-widget.php:86 admin/views/renewal-notice.php:28 admin/views/results.php:175 admin/views/results.php:416 admin/views/settings.php:133 admin/views/settings.php:271 admin/views/weekly-notice.php:31
 msgid "Verify this site"
 msgstr "Verificar este sitio"
 
-#: admin/views/dashboard-widget.php:88 admin/views/results.php:176 admin/views/results.php:180 admin/views/results.php:183 admin/views/results.php:405
+#: admin/views/dashboard-widget.php:89 admin/views/results.php:186 admin/views/settings.php:186 admin/views/weekly-notice.php:34
+msgid "Verify from the site at the root of the host"
+msgstr "Verificar desde el sitio en la raíz del host"
+
+#: admin/views/dashboard-widget.php:91 admin/views/results.php:176 admin/views/results.php:188 admin/views/results.php:192 admin/views/results.php:195 admin/views/results.php:418
 msgid "Verified Domains in the app"
 msgstr "Dominios verificados en la app"
 
-#: admin/views/dashboard-widget.php:93 admin/views/results.php:186
+#: admin/views/dashboard-widget.php:96 admin/views/results.php:199
 msgid "A verification lasts 30 days; the plugin renews it automatically."
 msgstr "Una verificación dura 30 días; el plugin la renueva automáticamente."
 
-#: admin/views/dashboard-widget.php:95
+#: admin/views/dashboard-widget.php:98
 msgid "A verification lasts 30 days and is not renewed automatically."
 msgstr "Una verificación dura 30 días y no se renueva automáticamente."
-
-#: admin/views/dashboard-widget.php:99 admin/views/weekly-notice.php:33
-msgid "View results"
-msgstr "Ver resultados"
 
 #: admin/views/plan-box.php:17
 msgid "Plan and usage"
@@ -137,7 +141,7 @@ msgstr "Verifica la propiedad de tu sitio y gestiona las claves de API en la app
 msgid "Sitelemetry could not renew the ownership verification of %s automatically."
 msgstr "Sitelemetry no pudo renovar automáticamente la verificación de propiedad de %s."
 
-#: admin/views/renewal-notice.php:29 admin/views/weekly-notice.php:34
+#: admin/views/renewal-notice.php:29 admin/views/weekly-notice.php:37
 msgid "Dismiss"
 msgstr "Descartar"
 
@@ -192,115 +196,115 @@ msgstr "Este plugin ya publica un archivo de verificación para este sitio. Term
 msgid "You can verify from WordPress: paste the token from the app into the plugin settings and the plugin publishes the verification file for this site."
 msgstr "Puedes verificar desde WordPress: pega el token de la app en los ajustes del plugin y el plugin publicará el archivo de verificación de este sitio."
 
-#: admin/views/results.php:179
+#: admin/views/results.php:191
 msgid "On a multisite network only a network administrator can publish the verification file for this site. Ask a network administrator, or verify the host in the app with a DNS record."
 msgstr "En una red multisitio, solo un administrador de la red puede publicar el archivo de verificación de este sitio. Pídeselo a un administrador de la red o verifica el host en la app con un registro DNS."
 
-#: admin/views/results.php:182
+#: admin/views/results.php:194
 msgid "The audited target is not this WordPress site, so the plugin cannot publish its verification file. Verify it in the app with a DNS record or an HTTP file on that site."
 msgstr "El objetivo auditado no es este sitio de WordPress, así que el plugin no puede publicar su archivo de verificación. Verifícalo en la app con un registro DNS o un archivo HTTP en ese sitio."
 
-#: admin/views/results.php:188
+#: admin/views/results.php:201
 msgid "A verification lasts 30 days and is not renewed automatically. Before it expires, click Reverify in the app, publish the new token and verify again."
 msgstr "Una verificación dura 30 días y no se renueva automáticamente. Antes de que caduque, haz clic en «Volver a verificar» en la app, publica el nuevo token y verifica de nuevo."
 
-#: admin/views/results.php:205 admin/views/results.php:260
+#: admin/views/results.php:218 admin/views/results.php:273
 msgid "Score"
 msgstr "Puntuación"
 
 #. translators: %d: number of findings.
-#: admin/views/results.php:212
+#: admin/views/results.php:225
 msgid "%d finding"
 msgid_plural "%d findings"
 msgstr[0] "%d hallazgo"
 msgstr[1] "%d hallazgos"
 
-#: admin/views/results.php:224
+#: admin/views/results.php:237
 msgid "No findings were reported for the measured checks"
 msgstr "No se informaron hallazgos en las comprobaciones medidas"
 
 #. translators: %d: number of passing checks.
-#: admin/views/results.php:232
+#: admin/views/results.php:245
 msgid "%d passing check"
 msgid_plural "%d passing checks"
 msgstr[0] "%d comprobación superada"
 msgstr[1] "%d comprobaciones superadas"
 
-#: admin/views/results.php:242
+#: admin/views/results.php:255
 msgid "Fix with an AI assistant"
 msgstr "Corregir con un asistente de IA"
 
-#: admin/views/results.php:244
+#: admin/views/results.php:257
 msgid "Copy AI fix prompt"
 msgstr "Copiar prompt de corrección con IA"
 
-#: admin/views/results.php:247
+#: admin/views/results.php:260
 msgid "The prompt is built in wp-admin from this result and only copied to your clipboard. Nothing is sent."
 msgstr "El prompt se genera en wp-admin a partir de este resultado y solo se copia al portapapeles. No se envía nada."
 
-#: admin/views/results.php:249
+#: admin/views/results.php:262
 msgid "Show the prompt"
 msgstr "Mostrar el prompt"
 
-#: admin/views/results.php:250
+#: admin/views/results.php:263
 msgid "AI fix prompt"
 msgstr "Prompt de corrección con IA"
 
-#: admin/views/results.php:259
+#: admin/views/results.php:272
 msgid "Pillar"
 msgstr "Pilar"
 
-#: admin/views/results.php:261 admin/views/results.php:290
+#: admin/views/results.php:274 admin/views/results.php:303
 msgid "Findings"
 msgstr "Hallazgos"
 
-#: admin/views/results.php:268
+#: admin/views/results.php:281
 msgid "n/a"
 msgstr "n/d"
 
-#: admin/views/results.php:292 admin/views/results.php:304
+#: admin/views/results.php:305 admin/views/results.php:317
 msgid "Severity"
 msgstr "Gravedad"
 
-#: admin/views/results.php:294 includes/class-sitelemetry-audit-admin.php:194
+#: admin/views/results.php:307 includes/class-sitelemetry-audit-admin.php:194
 msgid "All severities"
 msgstr "Todas las gravedades"
 
-#: admin/views/results.php:305
+#: admin/views/results.php:318
 msgid "Finding"
 msgstr "Hallazgo"
 
-#: admin/views/results.php:306
+#: admin/views/results.php:319
 msgid "Location"
 msgstr "Ubicación"
 
-#: admin/views/results.php:307
+#: admin/views/results.php:320
 msgid "Fix"
 msgstr "Corrección"
 
-#: admin/views/results.php:321
+#: admin/views/results.php:334
 msgid "Evidence and impact"
 msgstr "Evidencia e impacto"
 
-#: admin/views/results.php:337 includes/class-sitelemetry-audit-admin.php:195
+#: admin/views/results.php:350 includes/class-sitelemetry-audit-admin.php:195
 msgid "No findings match this filter."
 msgstr "Ningún hallazgo coincide con este filtro."
 
 #. translators: %d: number of findings that are not included.
-#: admin/views/results.php:348
+#: admin/views/results.php:361
 msgid "Sitelemetry counted %d more finding that is not included in this result."
 msgid_plural "Sitelemetry counted %d more findings that are not included in this result."
 msgstr[0] "Sitelemetry contó %d hallazgo más que no está incluido en este resultado."
 msgstr[1] "Sitelemetry contó %d hallazgos más que no están incluidos en este resultado."
 
 #. translators: %d: number of findings that are not included.
-#: admin/views/results.php:351
+#: admin/views/results.php:364
 msgid "Sitelemetry counted %d finding that is not included in this result."
 msgid_plural "Sitelemetry counted %d findings that are not included in this result."
 msgstr[0] "Sitelemetry contó %d hallazgo que no está incluido en este resultado."
 msgstr[1] "Sitelemetry contó %d hallazgos que no están incluidos en este resultado."
 
-#: admin/views/results.php:357
+#: admin/views/results.php:370
 msgid "According to Sitelemetry, this result does not include every finding of this audit."
 msgstr "Según Sitelemetry, este resultado no incluye todos los hallazgos de esta auditoría."
 
@@ -309,24 +313,24 @@ msgstr "Según Sitelemetry, este resultado no incluye todos los hallazgos de est
 msgid "Running the %1$s audit of %2$s"
 msgstr "Ejecutando la auditoría «%1$s» en %2$s"
 
-#: admin/views/results.php:401
+#: admin/views/results.php:414
 msgid "These checks run after ownership of the site is verified."
 msgstr "Estas comprobaciones se ejecutan cuando se verifica la propiedad del sitio."
 
 #. translators: %s: audit kind label.
-#: admin/views/results.php:450
+#: admin/views/results.php:463
 msgid "Run the %s audit again"
 msgstr "Volver a ejecutar la auditoría «%s»"
 
-#: admin/views/results.php:456
+#: admin/views/results.php:469
 msgid "Change settings"
 msgstr "Cambiar ajustes"
 
-#: admin/views/results.php:458
+#: admin/views/results.php:471
 msgid "Uses the target saved in the settings. A completed audit uses one unit of the monthly allowance."
 msgstr "Usa el objetivo guardado en los ajustes. Cada auditoría completada consume una unidad de la cuota mensual."
 
-#: admin/views/results.php:462
+#: admin/views/results.php:475
 msgid "Only the target URL, the audit options and the report language are sent to Sitelemetry, authenticated with your API key."
 msgstr "A Sitelemetry solo se envían la URL del objetivo, las opciones de la auditoría y el idioma del informe, autenticados con tu clave de API."
 
@@ -381,186 +385,172 @@ msgstr "Ejecutar una auditoría ahora"
 msgid "Runs the %1$s audit of %2$s with the saved settings. A completed audit uses one unit of the monthly allowance."
 msgstr "Ejecuta la auditoría «%1$s» en %2$s con los ajustes guardados. Cada auditoría completada consume una unidad de la cuota mensual."
 
-#: admin/views/settings.php:119 includes/class-sitelemetry-audit-admin.php:255 includes/class-sitelemetry-audit-verification.php:1228
+#: admin/views/settings.php:119 includes/class-sitelemetry-audit-admin.php:255 includes/class-sitelemetry-audit-verification.php:1354
 msgid "Save an API key first."
 msgstr "Primero guarda una clave de API."
 
-#: admin/views/settings.php:135
+#: admin/views/settings.php:136
+msgid "Some security checks (for example exposed files, HTTP methods and, on paid plans, the WordPress checks) run only on sites whose ownership is verified in Sitelemetry."
+msgstr "Algunas comprobaciones de seguridad (por ejemplo, archivos expuestos, métodos HTTP y, en los planes de pago, las comprobaciones de WordPress) solo se ejecutan en sitios cuya propiedad está verificada en Sitelemetry."
+
+#: admin/views/settings.php:138
 msgid "Some security checks (for example exposed files, HTTP methods and, on paid plans, the WordPress checks) run only on sites whose ownership is verified in Sitelemetry. The plugin can publish the verification file for this site, so you need no FTP access or hosting panel."
 msgstr "Algunas comprobaciones de seguridad (por ejemplo, archivos expuestos, métodos HTTP y, en los planes de pago, las comprobaciones de WordPress) solo se ejecutan en sitios cuya propiedad está verificada en Sitelemetry. El plugin puede publicar el archivo de verificación de este sitio, así que no necesitas acceso FTP ni el panel del hosting."
 
 #. translators: %s: host name of this site.
-#: admin/views/settings.php:140
+#: admin/views/settings.php:144
 msgid "Host of this site: %s"
 msgstr "Host de este sitio: %s"
 
 #. translators: 1: host name of this site, 2: the same host with or without www.
-#: admin/views/settings.php:150
+#: admin/views/settings.php:154
 msgid "Sitelemetry verifies one exact host name: %1$s and %2$s are different hosts. Add the host of the address the audit uses; a redirect from one to the other makes the file check fail."
 msgstr "Sitelemetry verifica un nombre de host exacto: %1$s y %2$s son hosts distintos. Añade el host de la dirección que usa la auditoría; una redirección de uno a otro hace que falle la comprobación del archivo."
 
 #. translators: %s: host name of the audit target.
-#: admin/views/settings.php:163
+#: admin/views/settings.php:167
 msgid "The audit target in the settings is a different host (%s). The plugin publishes the file only for this site's own host; verify the target in the app."
 msgstr "El objetivo de la auditoría en los ajustes es otro host (%s). El plugin publica el archivo solo para el host de este sitio; verifica el objetivo en la app."
-
-#: admin/views/settings.php:176
-msgid "On a multisite network only a network administrator can publish the verification file: the web server that answers for this host serves every site of the network. Ask a network administrator to verify this site, or use one of the other ways below."
-msgstr "En una red multisitio, solo un administrador de la red puede publicar el archivo de verificación: el servidor web que responde por este host sirve a todos los sitios de la red. Pide a un administrador de la red que verifique este sitio o usa una de las otras formas que se indican abajo."
 
 #: admin/views/settings.php:18 admin/views/settings.php:127
 msgid "View progress"
 msgstr "Ver el progreso"
 
-#. translators: %s: host name.
-#: admin/views/settings.php:189 includes/class-sitelemetry-audit-verification.php:1631
-msgid "The ownership verification of %s has expired. Verification lasts 30 days and is not renewed automatically: click Reverify in the app, then publish the new token and verify again."
-msgstr "La verificación de propiedad de %s ha caducado. La verificación dura 30 días y no se renueva automáticamente: haz clic en «Volver a verificar» en la app, publica el nuevo token y verifica de nuevo."
-
-#: admin/views/settings.php:196
-msgid "The verification of this site has expired. The plugin renews it automatically; click Verify this site to renew it now."
-msgstr "La verificación de este sitio ha caducado. El plugin la renueva automáticamente; haz clic en «Verificar este sitio» para renovarla ahora."
-
-#: admin/views/settings.php:201
-msgid "The automatic renewal did not complete."
-msgstr "La renovación automática no se completó."
-
-#: admin/views/settings.php:201
-msgid "The verification did not complete."
-msgstr "La verificación no se completó."
-
-#: admin/views/settings.php:207
+#: admin/views/settings.php:188 admin/views/settings.php:256
 msgid "You can also verify with a DNS record or Google Search Console, as described under Other ways to verify."
 msgstr "También puedes verificar con un registro DNS o con Google Search Console, como se describe en «Otras formas de verificar»."
 
-#: admin/views/settings.php:211
-msgid "One-click verification is not available yet. Verify with a token from the app as described below."
-msgstr "La verificación con un clic aún no está disponible. Verifica con un token de la app como se describe a continuación."
+#. translators: %s: host name.
+#: admin/views/settings.php:198 includes/class-sitelemetry-audit-verification.php:1783
+msgid "The ownership verification of %s has expired."
+msgstr "La verificación de propiedad de %s ha caducado."
 
-#: admin/views/settings.php:227
-msgid "Save your API key above to verify this site with one click."
-msgstr "Guarda arriba tu clave de API para verificar este sitio con un clic."
+#. translators: 1: verification token, 2: date and time.
+#: admin/views/settings.php:214 admin/views/settings.php:350
+msgid "Stored token: %1$s (saved %2$s)."
+msgstr "Token guardado: %1$s (guardado el %2$s)."
 
-#. translators: 1: URL of the verification file, 2: number of days a verification lasts.
-#: admin/views/settings.php:232
-msgid "The plugin asks Sitelemetry for a verification code, publishes it at %1$s, tests the file and asks Sitelemetry to verify it. A verification lasts %2$d days; the plugin renews it automatically."
-msgstr "El plugin pide a Sitelemetry un código de verificación, lo publica en %1$s, prueba el archivo y pide a Sitelemetry que lo verifique. Una verificación dura %2$d días; el plugin la renueva automáticamente."
+#: admin/views/settings.php:219 admin/views/settings.php:332
+msgid "Remove token"
+msgstr "Eliminar token"
+
+#: admin/views/settings.php:225
+msgid "On a multisite network only a network administrator can publish the verification file: the web server that answers for this host serves every site of the network. Ask a network administrator to verify this site, or use one of the other ways below."
+msgstr "En una red multisitio, solo un administrador de la red puede publicar el archivo de verificación: el servidor web que responde por este host sirve a todos los sitios de la red. Pide a un administrador de la red que verifique este sitio o usa una de las otras formas que se indican abajo."
+
+#. translators: %s: host name.
+#: admin/views/settings.php:238 includes/class-sitelemetry-audit-verification.php:1786
+msgid "The ownership verification of %s has expired. Verification lasts 30 days and is not renewed automatically: click Reverify in the app, then publish the new token and verify again."
+msgstr "La verificación de propiedad de %s ha caducado. La verificación dura 30 días y no se renueva automáticamente: haz clic en «Volver a verificar» en la app, publica el nuevo token y verifica de nuevo."
 
 #: admin/views/settings.php:245
-msgid "Verify manually with a token from the app"
-msgstr "Verificar manualmente con un token de la app"
+msgid "The verification of this site has expired. The plugin renews it automatically; click Verify this site to renew it now."
+msgstr "La verificación de este sitio ha caducado. El plugin la renueva automáticamente; haz clic en «Verificar este sitio» para renovarla ahora."
 
-#. translators: %s: host name of this site.
-#: admin/views/settings.php:252
-msgid "In the app, open Verified Domains, enter exactly %s and click Start verification."
-msgstr "En la app, abre Dominios verificados, introduce exactamente %s y haz clic en «Iniciar verificación»."
+#: admin/views/settings.php:250
+msgid "The automatic renewal did not complete."
+msgstr "La renovación automática no se completó."
 
-#: admin/views/settings.php:256
-msgid "Open Verified Domains in the app"
-msgstr "Abrir Dominios verificados en la app"
+#: admin/views/settings.php:250
+msgid "The verification did not complete."
+msgstr "La verificación no se completó."
 
-#. translators: %s: URL of the verification file.
-#: admin/views/settings.php:262
-msgid "Copy the verification code shown under HTTP verification file (it starts with sitelemetry-) and save it below as the token. The plugin then answers %s with the token."
-msgstr "Copia el código de verificación que aparece en «Archivo de verificación HTTP» (empieza por sitelemetry-) y guárdalo abajo como token. A partir de entonces, el plugin responde a %s con el token."
-
-#: admin/views/settings.php:267
-msgid "Click Test the file to check that the file is reachable."
-msgstr "Haz clic en «Probar el archivo» para comprobar que el archivo es accesible."
-
-#: admin/views/settings.php:268
-msgid "In the app, click Verify HTTP for this domain, then run the audit again."
-msgstr "En la app, haz clic en «Verificar HTTP» para este dominio y vuelve a ejecutar la auditoría."
+#: admin/views/settings.php:260
+msgid "One-click verification is not available yet. Verify with a token from the app as described below."
+msgstr "La verificación con un clic aún no está disponible. Verifica con un token de la app como se describe a continuación."
 
 #: admin/views/settings.php:27
 msgid "API key"
 msgstr "Clave de API"
 
-#: admin/views/settings.php:275
-msgid "Verification token"
-msgstr "Token de verificación"
+#: admin/views/settings.php:276
+msgid "Save your API key above to verify this site with one click."
+msgstr "Guarda arriba tu clave de API para verificar este sitio con un clic."
 
+#. translators: 1: URL of the verification file, 2: number of days a verification lasts.
 #: admin/views/settings.php:281
-msgid "Save token"
-msgstr "Guardar token"
+msgid "The plugin asks Sitelemetry for a verification code, publishes it at %1$s, tests the file and asks Sitelemetry to verify it. A verification lasts %2$d days; the plugin renews it automatically."
+msgstr "El plugin pide a Sitelemetry un código de verificación, lo publica en %1$s, prueba el archivo y pide a Sitelemetry que lo verifique. Una verificación dura %2$d días; el plugin la renueva automáticamente."
 
-#: admin/views/settings.php:283
-msgid "Remove token"
-msgstr "Eliminar token"
-
-#: admin/views/settings.php:288 includes/class-sitelemetry-audit-verification.php:295
-msgid "That is not a Sitelemetry verification token. Copy the whole token shown under HTTP verification file in the Verified Domains section of the app; it starts with sitelemetry- and has 32 more characters."
-msgstr "Eso no es un token de verificación de Sitelemetry. Copia el token completo que aparece en «Archivo de verificación HTTP» en la sección Dominios verificados de la app; empieza por sitelemetry- y tiene 32 caracteres más."
+#: admin/views/settings.php:294
+msgid "Verify manually with a token from the app"
+msgstr "Verificar manualmente con un token de la app"
 
 #: admin/views/settings.php:30
 msgid "A key is stored."
 msgstr "Hay una clave guardada."
 
-#. translators: 1: verification token, 2: date and time.
+#. translators: %s: host name of this site.
 #: admin/views/settings.php:301
-msgid "Stored token: %1$s (saved %2$s)."
-msgstr "Token guardado: %1$s (guardado el %2$s)."
+msgid "In the app, open Verified Domains, enter exactly %s and click Start verification."
+msgstr "En la app, abre Dominios verificados, introduce exactamente %s y haz clic en «Iniciar verificación»."
 
-#: admin/views/settings.php:307
-msgid "Open the file"
-msgstr "Abrir el archivo"
+#: admin/views/settings.php:305
+msgid "Open Verified Domains in the app"
+msgstr "Abrir Dominios verificados en la app"
 
-#. translators: %s: host name the token was saved for.
+#. translators: %s: URL of the verification file.
+#: admin/views/settings.php:311
+msgid "Copy the verification code shown under HTTP verification file (it starts with sitelemetry-) and save it below as the token. The plugin then answers %s with the token."
+msgstr "Copia el código de verificación que aparece en «Archivo de verificación HTTP» (empieza por sitelemetry-) y guárdalo abajo como token. A partir de entonces, el plugin responde a %s con el token."
+
 #: admin/views/settings.php:316
-msgid "The file is not published: the token was saved for %s, which is not this site's current host. Add the current host in the app and save its token."
-msgstr "El archivo no se publica: el token se guardó para %s, que no es el host actual de este sitio. Añade el host actual en la app y guarda su token."
+msgid "Click Test the file to check that the file is reachable."
+msgstr "Haz clic en «Probar el archivo» para comprobar que el archivo es accesible."
 
-#: admin/views/settings.php:326
-msgid "Test the file"
-msgstr "Probar el archivo"
+#: admin/views/settings.php:317
+msgid "In the app, click Verify HTTP for this domain, then run the audit again."
+msgstr "En la app, haz clic en «Verificar HTTP» para este dominio y vuelve a ejecutar la auditoría."
+
+#: admin/views/settings.php:324
+msgid "Verification token"
+msgstr "Token de verificación"
 
 #: admin/views/settings.php:33
 msgid "Sign in to Sitelemetry, or create an account on the same page: Sitelemetry has free and paid plans, and the Free plan includes the security audit. Then copy your API key and paste it below."
 msgstr "Inicia sesión en Sitelemetry o crea una cuenta en la misma página: Sitelemetry tiene planes gratuitos y de pago, y el plan Free incluye la auditoría de seguridad. Después, copia tu clave de API y pégala abajo."
 
-#. translators: %s: date and time.
-#: admin/views/settings.php:335
-msgid "Tested %s."
-msgstr "Probado el %s."
+#: admin/views/settings.php:330
+msgid "Save token"
+msgstr "Guardar token"
 
-#: admin/views/settings.php:344
-msgid "Renewal"
-msgstr "Renovación"
+#: admin/views/settings.php:337 includes/class-sitelemetry-audit-verification.php:394
+msgid "That is not a Sitelemetry verification token. Copy the whole token shown under HTTP verification file in the Verified Domains section of the app; it starts with sitelemetry- and has 32 more characters."
+msgstr "Eso no es un token de verificación de Sitelemetry. Copia el token completo que aparece en «Archivo de verificación HTTP» en la sección Dominios verificados de la app; empieza por sitelemetry- y tiene 32 caracteres más."
 
 #: admin/views/settings.php:35
 msgid "Sign in or create an account"
 msgstr "Iniciar sesión o crear cuenta"
 
-#. translators: %d: number of days a verification lasts.
-#: admin/views/settings.php:351
-msgid "A verification lasts %d days. The plugin renews it automatically in the background (WP-Cron) when it expires, or when an audit reports that it must be renewed, and shows a notice only if the renewal fails. WP-Cron runs when the site receives visits unless a system cron triggers it."
-msgstr "Una verificación dura %d días. El plugin la renueva automáticamente en segundo plano (WP-Cron) cuando caduca o cuando una auditoría indica que hay que renovarla, y solo muestra un aviso si la renovación falla. WP-Cron se ejecuta cuando el sitio recibe visitas, salvo que lo active un cron del sistema."
+#: admin/views/settings.php:356
+msgid "Open the file"
+msgstr "Abrir el archivo"
 
-#. translators: %d: number of days a verification lasts.
-#: admin/views/settings.php:359
-msgid "A verification lasts %d days and Sitelemetry does not re-check it by itself. Before it expires, click Reverify for this domain in the app, save the new token here and click Verify HTTP again. When an audit reports that the verification must be renewed, the results page and the dashboard widget remind you."
-msgstr "Una verificación dura %d días y Sitelemetry no la vuelve a comprobar por sí mismo. Antes de que caduque, haz clic en «Volver a verificar» para este dominio en la app, guarda aquí el nuevo token y vuelve a hacer clic en «Verificar HTTP». Cuando una auditoría indique que hay que renovar la verificación, la página de resultados y el widget del escritorio te lo recordarán."
-
-#: admin/views/settings.php:36 admin/views/settings.php:52 admin/views/settings.php:204
+#: admin/views/settings.php:36 admin/views/settings.php:52 admin/views/settings.php:253
 msgid "Get your API key"
 msgstr "Obtener tu clave de API"
 
-#: admin/views/settings.php:367
-msgid "Other ways to verify"
-msgstr "Otras formas de verificar"
+#: admin/views/settings.php:361
+msgid "The file is not published: the token was saved by a user who may not publish the verification file on this network. Save the token again to publish it."
+msgstr "El archivo no se publica: el token lo guardó un usuario que no puede publicar el archivo de verificación en esta red. Vuelve a guardar el token para publicarlo."
 
-#. translators: %s: DNS record name.
-#: admin/views/settings.php:374
-msgid "DNS record: add a TXT record named %s whose value is the token, then click Verify DNS in the app. This works when the file cannot be served, for example for a subdirectory install or a server that handles /.well-known/ itself."
-msgstr "Registro DNS: añade un registro TXT llamado %s cuyo valor sea el token y haz clic en «Verificar DNS» en la app. Es útil cuando el archivo no se puede servir, por ejemplo en una instalación en un subdirectorio o en un servidor que gestiona /.well-known/ por su cuenta."
+#. translators: %s: host name the token was saved for.
+#: admin/views/settings.php:369
+msgid "The file is not published: the token was saved for %s, which is not this site's current host. Add the current host in the app and save its token."
+msgstr "El archivo no se publica: el token se guardó para %s, que no es el host actual de este sitio. Añade el host actual en la app y guarda su token."
 
-#: admin/views/settings.php:380
-msgid "Google Search Console: in the app, connect the Google account that owns the site's Search Console property and synchronize the properties. A Domain property covers the host and its subdomains; a URL-prefix property must be the root of the host for the host-level checks."
-msgstr "Google Search Console: en la app, conecta la cuenta de Google propietaria de la propiedad de Search Console del sitio y sincroniza las propiedades. Una propiedad de dominio cubre el host y sus subdominios; una propiedad con prefijo de URL debe ser la raíz del host para las comprobaciones a nivel de host."
+#: admin/views/settings.php:379
+msgid "Test the file"
+msgstr "Probar el archivo"
 
-#: admin/views/settings.php:382
-msgid "How verification and renewal work"
-msgstr "Cómo funcionan la verificación y la renovación"
+#. translators: %s: date and time.
+#: admin/views/settings.php:388
+msgid "Tested %s."
+msgstr "Probado el %s."
+
+#: admin/views/settings.php:397
+msgid "Renewal"
+msgstr "Renovación"
 
 #: admin/views/settings.php:40
 msgid "Enter a new key to replace the stored one"
@@ -569,6 +559,33 @@ msgstr "Introduce una clave nueva para sustituirla"
 #: admin/views/settings.php:40
 msgid "Paste your Sitelemetry MCP API key"
 msgstr "Pega tu clave de API MCP de Sitelemetry"
+
+#. translators: %d: number of days a verification lasts.
+#: admin/views/settings.php:404
+msgid "A verification lasts %d days. The plugin renews it automatically in the background (WP-Cron) when it expires, or when an audit reports that it must be renewed, and shows a notice only if the renewal fails. WP-Cron runs when the site receives visits unless a system cron triggers it."
+msgstr "Una verificación dura %d días. El plugin la renueva automáticamente en segundo plano (WP-Cron) cuando caduca o cuando una auditoría indica que hay que renovarla, y solo muestra un aviso si la renovación falla. WP-Cron se ejecuta cuando el sitio recibe visitas, salvo que lo active un cron del sistema."
+
+#. translators: %d: number of days a verification lasts.
+#: admin/views/settings.php:412
+msgid "A verification lasts %d days and Sitelemetry does not re-check it by itself. Before it expires, click Reverify for this domain in the app, save the new token here and click Verify HTTP again. When an audit reports that the verification must be renewed, the results page and the dashboard widget remind you."
+msgstr "Una verificación dura %d días y Sitelemetry no la vuelve a comprobar por sí mismo. Antes de que caduque, haz clic en «Volver a verificar» para este dominio en la app, guarda aquí el nuevo token y vuelve a hacer clic en «Verificar HTTP». Cuando una auditoría indique que hay que renovar la verificación, la página de resultados y el widget del escritorio te lo recordarán."
+
+#: admin/views/settings.php:420
+msgid "Other ways to verify"
+msgstr "Otras formas de verificar"
+
+#. translators: %s: DNS record name.
+#: admin/views/settings.php:427
+msgid "DNS record: add a TXT record named %s whose value is the token, then click Verify DNS in the app. This works when the file cannot be served, for example for a subdirectory install or a server that handles /.well-known/ itself."
+msgstr "Registro DNS: añade un registro TXT llamado %s cuyo valor sea el token y haz clic en «Verificar DNS» en la app. Es útil cuando el archivo no se puede servir, por ejemplo en una instalación en un subdirectorio o en un servidor que gestiona /.well-known/ por su cuenta."
+
+#: admin/views/settings.php:433
+msgid "Google Search Console: in the app, connect the Google account that owns the site's Search Console property and synchronize the properties. A Domain property covers the host and its subdomains; a URL-prefix property must be the root of the host for the host-level checks."
+msgstr "Google Search Console: en la app, conecta la cuenta de Google propietaria de la propiedad de Search Console del sitio y sincroniza las propiedades. Una propiedad de dominio cubre el host y sus subdominios; una propiedad con prefijo de URL debe ser la raíz del host para las comprobaciones a nivel de host."
+
+#: admin/views/settings.php:435
+msgid "How verification and renewal work"
+msgstr "Cómo funcionan la verificación y la renovación"
 
 #: admin/views/settings.php:45
 msgid "Remove the stored key"
@@ -614,6 +631,21 @@ msgstr "Cada auditoría completada consume una unidad de la cuota mensual de la 
 #: admin/views/settings.php:91
 msgid "Next run: %s."
 msgstr "Próxima ejecución: %s."
+
+#. translators: 1: host name of this site, 2: address of the site of the network at the root of that host.
+#: admin/views/shared-root.php:21
+msgid "Sitelemetry fetches the verification file from the root of %1$s, which on this network is answered by another site: %2$s. This site cannot publish the file there."
+msgstr "Sitelemetry descarga el archivo de verificación desde la raíz de %1$s, y en esta red esa raíz la atiende otro sitio: %2$s. Este sitio no puede publicar el archivo allí."
+
+#. translators: %s: host name of this site.
+#: admin/views/shared-root.php:32
+msgid "To verify %s with the file, a network administrator verifies it in Settings > Sitelemetry of that site, using an API key of the same Sitelemetry account as this site."
+msgstr "Para verificar %s con el archivo, un administrador de la red lo verifica en Ajustes > Sitelemetry de ese sitio, con una clave de API de la misma cuenta de Sitelemetry que este sitio."
+
+#. translators: %s: host name of this site.
+#: admin/views/shared-root.php:40
+msgid "To verify %s with the file, a network administrator activates Sitelemetry Audit on that site and verifies it in Settings > Sitelemetry there, using an API key of the same Sitelemetry account as this site."
+msgstr "Para verificar %s con el archivo, un administrador de la red activa Sitelemetry Audit en ese sitio y lo verifica allí en Ajustes > Sitelemetry, con una clave de API de la misma cuenta de Sitelemetry que este sitio."
 
 #. translators: %s: audit kind label.
 #: admin/views/weekly-notice.php:22
@@ -677,11 +709,11 @@ msgstr "Ya hay una auditoría en curso. Espera a que termine o deja de esperarla
 msgid "Add your Sitelemetry API key before running an audit."
 msgstr "Añade tu clave de API de Sitelemetry antes de ejecutar una auditoría."
 
-#: includes/class-sitelemetry-audit-admin.php:249 includes/class-sitelemetry-audit-runner.php:228
+#: includes/class-sitelemetry-audit-admin.php:249 includes/class-sitelemetry-audit-runner.php:230
 msgid "The target must be a valid http or https URL."
 msgstr "El objetivo debe ser una URL http o https válida."
 
-#: includes/class-sitelemetry-audit-admin.php:250 includes/class-sitelemetry-audit-runner.php:221
+#: includes/class-sitelemetry-audit-admin.php:250 includes/class-sitelemetry-audit-runner.php:223
 msgid "Unsupported audit kind."
 msgstr "Tipo de auditoría no compatible."
 
@@ -710,24 +742,24 @@ msgid "One-click verification is not available yet. Verify with a token from the
 msgstr "La verificación con un clic aún no está disponible. Verifica con un token de la app como se describe en «Verificar este sitio»."
 
 #. translators: 1: audit kind label, 2: plan name.
-#: includes/class-sitelemetry-audit-admin.php:287
+#: includes/class-sitelemetry-audit-admin.php:295
 msgid "%1$s (included in %2$s)"
 msgstr "%1$s (incluida en %2$s)"
 
 #. translators: 1: audit kind label, 2: plan name.
-#: includes/class-sitelemetry-audit-admin.php:289
+#: includes/class-sitelemetry-audit-admin.php:297
 msgid "%1$s (requires %2$s or higher)"
 msgstr "%1$s (requiere %2$s o superior)"
 
-#: includes/class-sitelemetry-audit-admin.php:413
+#: includes/class-sitelemetry-audit-admin.php:442
 msgid "The file works: WordPress loaded it from its own address with the stored token."
 msgstr "El archivo funciona: WordPress lo cargó desde su propia dirección con el token guardado."
 
-#: includes/class-sitelemetry-audit-admin.php:498 includes/class-sitelemetry-audit-admin.php:517 includes/class-sitelemetry-audit-admin.php:533 includes/class-sitelemetry-audit-admin.php:606 includes/class-sitelemetry-audit-admin.php:659
+#: includes/class-sitelemetry-audit-admin.php:553 includes/class-sitelemetry-audit-admin.php:577 includes/class-sitelemetry-audit-admin.php:597 includes/class-sitelemetry-audit-admin.php:684 includes/class-sitelemetry-audit-admin.php:737
 msgid "You do not have permission to change these settings."
 msgstr "No tienes permiso para cambiar estos ajustes."
 
-#: includes/class-sitelemetry-audit-admin.php:679 includes/class-sitelemetry-audit-admin.php:702 includes/class-sitelemetry-audit-admin.php:717 includes/class-sitelemetry-audit-admin.php:731
+#: includes/class-sitelemetry-audit-admin.php:757 includes/class-sitelemetry-audit-admin.php:780 includes/class-sitelemetry-audit-admin.php:795 includes/class-sitelemetry-audit-admin.php:809
 msgid "You do not have permission to run audits."
 msgstr "No tienes permiso para ejecutar auditorías."
 
@@ -1186,7 +1218,7 @@ msgstr "OWASP ZAP"
 msgid "WPScan"
 msgstr "WPScan"
 
-#: includes/class-sitelemetry-audit-outcome.php:176
+#: includes/class-sitelemetry-audit-outcome.php:197
 msgid "Untitled finding"
 msgstr "Hallazgo sin título"
 
@@ -1221,23 +1253,23 @@ msgstr "SEO"
 msgid "Search Console"
 msgstr "Search Console"
 
-#: includes/class-sitelemetry-audit-runner.php:198
+#: includes/class-sitelemetry-audit-runner.php:200
 msgid "Another audit is already running for this account; retrying shortly."
 msgstr "Ya hay otra auditoría en curso para esta cuenta; se reintentará en breve."
 
-#: includes/class-sitelemetry-audit-runner.php:224
+#: includes/class-sitelemetry-audit-runner.php:226
 msgid "Add your Sitelemetry API key in the settings before running an audit."
 msgstr "Añade tu clave de API de Sitelemetry en los ajustes antes de ejecutar una auditoría."
 
-#: includes/class-sitelemetry-audit-runner.php:233
+#: includes/class-sitelemetry-audit-runner.php:235
 msgid "An audit is already running. Wait for it to finish or stop waiting for it on the results page."
 msgstr "Ya hay una auditoría en curso. Espera a que termine o deja de esperarla en la página de resultados."
 
-#: includes/class-sitelemetry-audit-runner.php:355
+#: includes/class-sitelemetry-audit-runner.php:357
 msgid "Sitelemetry is running the audit. The result appears here when it is ready."
 msgstr "Sitelemetry está ejecutando la auditoría. El resultado aparecerá aquí cuando esté listo."
 
-#: includes/class-sitelemetry-audit-runner.php:356
+#: includes/class-sitelemetry-audit-runner.php:358
 msgid "Starting the audit…"
 msgstr "Iniciando la auditoría…"
 
@@ -1245,222 +1277,226 @@ msgstr "Iniciando la auditoría…"
 msgid "The target must be a valid http or https URL. The previous value was kept."
 msgstr "El objetivo debe ser una URL http o https válida. Se ha conservado el valor anterior."
 
-#: includes/class-sitelemetry-audit-verification.php:1200
+#: includes/class-sitelemetry-audit-verification.php:1315
 msgid "Verification complete ✓"
 msgstr "Verificación completada ✓"
 
 #. translators: %s: date and time the verification expires.
-#: includes/class-sitelemetry-audit-verification.php:1203
+#: includes/class-sitelemetry-audit-verification.php:1318
 msgid "Verification complete ✓ valid until %s"
 msgstr "Verificación completada ✓ válida hasta el %s"
 
-#: includes/class-sitelemetry-audit-verification.php:1230
+#: includes/class-sitelemetry-audit-verification.php:1329
+msgid "This site cannot publish the verification file: on this network the root of its host, where Sitelemetry fetches the file, is answered by another site. How to verify the host instead is shown under Verify this site."
+msgstr "Este sitio no puede publicar el archivo de verificación: en esta red, la raíz de su host, desde donde Sitelemetry descarga el archivo, la atiende otro sitio. Cómo verificar el host de otra forma aparece en «Verificar este sitio»."
+
+#: includes/class-sitelemetry-audit-verification.php:1356
 msgid "Sitelemetry did not accept the API key. It may be mistyped or revoked (for example after a password change), or the account cannot use API access. Get your API key again from the app, save it in the plugin settings and try again."
 msgstr "Sitelemetry no aceptó la clave de API. Puede que esté mal escrita o revocada (por ejemplo, tras un cambio de contraseña), o que la cuenta no pueda usar el acceso por API. Vuelve a obtener tu clave de API en la app, guárdala en los ajustes del plugin y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1232
+#: includes/class-sitelemetry-audit-verification.php:1358
 msgid "Sitelemetry verifies only public host names, and the address of this site is not one (for example an IP address, localhost or a name without a dot). Verify the public address of the site instead."
 msgstr "Sitelemetry solo verifica nombres de host públicos, y la dirección de este sitio no lo es (por ejemplo, una dirección IP, localhost o un nombre sin punto). Verifica en su lugar la dirección pública del sitio."
 
 #. translators: %d: maximum number of unfinished verifications.
-#: includes/class-sitelemetry-audit-verification.php:1235
+#: includes/class-sitelemetry-audit-verification.php:1361
 msgid "Your Sitelemetry workspace already has the maximum number of unfinished verifications (%d). Finish or remove some under Verified Domains in the app, then try again."
 msgstr "Tu espacio de trabajo de Sitelemetry ya tiene el número máximo de verificaciones sin terminar (%d). Termina o elimina algunas en «Dominios verificados» en la app y vuelve a intentarlo."
 
 #. translators: %s: time to wait, for example "5 mins".
-#: includes/class-sitelemetry-audit-verification.php:1239
+#: includes/class-sitelemetry-audit-verification.php:1365
 msgid "Too many verification attempts. Try again in %s."
 msgstr "Demasiados intentos de verificación. Vuelve a intentarlo dentro de %s."
 
-#: includes/class-sitelemetry-audit-verification.php:1241
+#: includes/class-sitelemetry-audit-verification.php:1367
 msgid "A verification for this account is already running. Wait a few seconds, then try again."
 msgstr "Ya hay una verificación en curso para esta cuenta. Espera unos segundos y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1244
+#: includes/class-sitelemetry-audit-verification.php:1370
 msgid "One-click verification is not available on Sitelemetry right now. Verify with a token from the app as described under Verify this site in the plugin settings, or use a DNS record or Google Search Console."
 msgstr "La verificación con un clic no está disponible en Sitelemetry en este momento. Verifica con un token de la app como se describe en «Verificar este sitio», en los ajustes del plugin, o usa un registro DNS o Google Search Console."
 
 #. translators: %s: host name in the answer of Sitelemetry.
-#: includes/class-sitelemetry-audit-verification.php:1247
+#: includes/class-sitelemetry-audit-verification.php:1373
 msgid "Sitelemetry answered with a verification file for another host (%s), so the plugin did not publish it. Check the site address in Settings > General, then try again."
 msgstr "Sitelemetry respondió con un archivo de verificación para otro host (%s), así que el plugin no lo publicó. Comprueba la dirección del sitio en Ajustes > Generales y vuelve a intentarlo."
 
 #. translators: %s: error message.
-#: includes/class-sitelemetry-audit-verification.php:1250
+#: includes/class-sitelemetry-audit-verification.php:1376
 msgid "WordPress could not reach Sitelemetry (%s). Check that this server can make outgoing HTTPS requests to sitelemetry.com, then try again."
 msgstr "WordPress no pudo conectar con Sitelemetry (%s). Comprueba que este servidor puede hacer solicitudes HTTPS salientes a sitelemetry.com y vuelve a intentarlo."
 
 #. translators: %s: error code.
-#: includes/class-sitelemetry-audit-verification.php:1256
+#: includes/class-sitelemetry-audit-verification.php:1382
 msgid "Sitelemetry could not complete the verification (%s). Try again in a few minutes."
 msgstr "Sitelemetry no pudo completar la verificación (%s). Vuelve a intentarlo dentro de unos minutos."
 
-#: includes/class-sitelemetry-audit-verification.php:1271
+#: includes/class-sitelemetry-audit-verification.php:1397
 msgid "Sitelemetry could not load the verification file: the site answered HTTP 404. The web server most likely handles /.well-known/ itself (for example an nginx rule for hidden paths) and does not pass the request to WordPress. Ask your host to pass /.well-known/sitelemetry-verification.txt to WordPress, or use a DNS record."
 msgstr "Sitelemetry no pudo cargar el archivo de verificación: el sitio respondió HTTP 404. Lo más probable es que el servidor web gestione /.well-known/ por su cuenta (por ejemplo, una regla de nginx para rutas ocultas) y no pase la solicitud a WordPress. Pide a tu hosting que pase /.well-known/sitelemetry-verification.txt a WordPress o usa un registro DNS."
 
 #. translators: %d: HTTP status code.
-#: includes/class-sitelemetry-audit-verification.php:1275
+#: includes/class-sitelemetry-audit-verification.php:1401
 msgid "Sitelemetry could not load the verification file: the site answered HTTP %d. A firewall, a security plugin or password protection blocks the request (Sitelemetry uses the user agent Sitelemetry-Ownership-Verifier/1.0). Allow /.well-known/sitelemetry-verification.txt, then try again."
 msgstr "Sitelemetry no pudo cargar el archivo de verificación: el sitio respondió HTTP %d. Un firewall, un plugin de seguridad o una protección con contraseña bloquea la solicitud (Sitelemetry usa el agente de usuario Sitelemetry-Ownership-Verifier/1.0). Permite /.well-known/sitelemetry-verification.txt y vuelve a intentarlo."
 
 #. translators: %d: HTTP status code.
-#: includes/class-sitelemetry-audit-verification.php:1278
+#: includes/class-sitelemetry-audit-verification.php:1404
 msgid "Sitelemetry could not load the verification file: the site answered HTTP %d instead of the file. Check that the site is up and not in maintenance mode, then try again."
 msgstr "Sitelemetry no pudo cargar el archivo de verificación: el sitio respondió HTTP %d en lugar del archivo. Comprueba que el sitio funciona y no está en modo de mantenimiento, y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1280
+#: includes/class-sitelemetry-audit-verification.php:1406
 msgid "The verification file address redirects to another host, protocol or port, or redirects more than twice, and Sitelemetry does not follow such redirects. The usual cause is a redirect between www and non-www: Sitelemetry verifies one exact host name, so set the site address in Settings > General to the host your server redirects to, or stop the redirect for /.well-known/sitelemetry-verification.txt."
 msgstr "La dirección del archivo de verificación redirige a otro host, protocolo o puerto, o redirige más de dos veces, y Sitelemetry no sigue esas redirecciones. La causa habitual es una redirección entre la versión con www y la versión sin www: Sitelemetry verifica un nombre de host exacto, así que pon como dirección del sitio en Ajustes > Generales el host al que redirige tu servidor, o elimina la redirección para /.well-known/sitelemetry-verification.txt."
 
-#: includes/class-sitelemetry-audit-verification.php:1282
+#: includes/class-sitelemetry-audit-verification.php:1408
 msgid "Sitelemetry loaded the verification file, but it did not contain exactly the token. A cached copy, another file at that path or a page from a cache, maintenance or security plugin answered instead. Purge the cache, remove the other file or exclude /.well-known/sitelemetry-verification.txt, then try again."
 msgstr "Sitelemetry cargó el archivo de verificación, pero no contenía exactamente el token. En su lugar respondió una copia en caché, otro archivo en esa ruta o una página de un plugin de caché, mantenimiento o seguridad. Vacía la caché, elimina el otro archivo o excluye /.well-known/sitelemetry-verification.txt, y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1284
+#: includes/class-sitelemetry-audit-verification.php:1410
 msgid "The site did not answer Sitelemetry in time (10 seconds). Check that the site is up and reachable from the internet, then try again."
 msgstr "El sitio no respondió a Sitelemetry a tiempo (10 segundos). Comprueba que el sitio funciona y es accesible desde internet, y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1286
+#: includes/class-sitelemetry-audit-verification.php:1412
 msgid "The host name of this site does not resolve to a public address, so Sitelemetry cannot load the file from the internet. Check the DNS records of the domain, or verify the public address of the site instead."
 msgstr "El nombre de host de este sitio no se resuelve en una dirección pública, así que Sitelemetry no puede cargar el archivo desde internet. Comprueba los registros DNS del dominio o verifica en su lugar la dirección pública del sitio."
 
-#: includes/class-sitelemetry-audit-verification.php:1288
+#: includes/class-sitelemetry-audit-verification.php:1414
 msgid "Sitelemetry could not resolve the host name of this site. Check the DNS records of the domain, then try again."
 msgstr "Sitelemetry no pudo resolver el nombre de host de este sitio. Comprueba los registros DNS del dominio y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1290
+#: includes/class-sitelemetry-audit-verification.php:1416
 msgid "Sitelemetry could not validate the TLS certificate of this site. Install a valid certificate for this exact host name, then try again."
 msgstr "Sitelemetry no pudo validar el certificado TLS de este sitio. Instala un certificado válido para este nombre de host exacto y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1292
+#: includes/class-sitelemetry-audit-verification.php:1418
 msgid "The verification file address answered with more than 2 KB, so something other than the plugin answers there. Remove that file or exclude /.well-known/sitelemetry-verification.txt from it, then try again."
 msgstr "La dirección del archivo de verificación respondió con más de 2 KB, así que ahí responde algo distinto del plugin. Elimina ese archivo o excluye de él /.well-known/sitelemetry-verification.txt, y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1294
+#: includes/class-sitelemetry-audit-verification.php:1420
 msgid "The verification code changed while Sitelemetry was checking it (for example because it was renewed in the app at the same time). Click Verify this site again."
 msgstr "El código de verificación cambió mientras Sitelemetry lo comprobaba (por ejemplo, porque se renovó en la app al mismo tiempo). Vuelve a hacer clic en «Verificar este sitio»."
 
-#: includes/class-sitelemetry-audit-verification.php:1296
+#: includes/class-sitelemetry-audit-verification.php:1422
 msgid "Sitelemetry could not connect to this site. Check that it is reachable from the internet and that no firewall blocks the user agent Sitelemetry-Ownership-Verifier/1.0, then try again."
 msgstr "Sitelemetry no pudo conectarse a este sitio. Comprueba que es accesible desde internet y que ningún firewall bloquea el agente de usuario Sitelemetry-Ownership-Verifier/1.0, y vuelve a intentarlo."
 
-#: includes/class-sitelemetry-audit-verification.php:1314
+#: includes/class-sitelemetry-audit-verification.php:1447
 msgid "This site address is not reachable from the internet (a local, private or test host). Sitelemetry verifies only public hosts, so the file cannot verify it."
 msgstr "No se puede acceder a esta dirección desde internet (es un host local, privado o de pruebas). Sitelemetry solo verifica hosts públicos, así que el método del archivo no sirve para este sitio."
 
-#: includes/class-sitelemetry-audit-verification.php:1317
+#: includes/class-sitelemetry-audit-verification.php:1450
 msgid "WordPress runs in a subdirectory of this host. Sitelemetry fetches the file from the root of the host, which usually does not reach WordPress here; use the DNS method instead, or place the file at the root of the host."
 msgstr "WordPress se ejecuta en un subdirectorio de este host. Sitelemetry descarga el archivo desde la raíz del host, que aquí normalmente no llega a WordPress; usa en su lugar el método DNS o coloca el archivo en la raíz del host."
 
-#: includes/class-sitelemetry-audit-verification.php:1320
+#: includes/class-sitelemetry-audit-verification.php:1453
 msgid "This site address uses http://. Sitelemetry fetches the file over https:// unless the domain was added in the app with an http:// address."
 msgstr "La dirección de este sitio usa http://. Sitelemetry descarga el archivo por https://, salvo que el dominio se haya añadido en la app con una dirección http://."
 
 #. translators: %d: port number of the site address.
-#: includes/class-sitelemetry-audit-verification.php:1325
+#: includes/class-sitelemetry-audit-verification.php:1458
 msgid "This site address uses port %d. Sitelemetry fetches the file from the default port of the host (443 for https://, 80 for http://), so the file must also be reachable there; Test the file checks that address."
 msgstr "La dirección de este sitio usa el puerto %d. Sitelemetry descarga el archivo desde el puerto predeterminado del host (443 para https://, 80 para http://), así que el archivo también debe estar accesible allí; «Probar el archivo» comprueba esa dirección."
 
-#: includes/class-sitelemetry-audit-verification.php:1456
+#: includes/class-sitelemetry-audit-verification.php:1589
 msgid "The file works: WordPress loaded it from its own address with the stored token. Now click Verify HTTP for this domain in the app. Sitelemetry loads the file from the internet with its own user agent (Sitelemetry-Ownership-Verifier/1.0), so a firewall rule that blocks unknown bots can still make verification fail."
 msgstr "El archivo funciona: WordPress lo cargó desde su propia dirección con el token guardado. Ahora haz clic en «Verificar HTTP» para este dominio en la app. Sitelemetry carga el archivo desde internet con su propio agente de usuario (Sitelemetry-Ownership-Verifier/1.0), así que una regla de firewall que bloquee bots desconocidos todavía puede hacer que la verificación falle."
 
-#: includes/class-sitelemetry-audit-verification.php:1458
+#: includes/class-sitelemetry-audit-verification.php:1591
 msgid "No token is stored for this site yet. Paste the token from the app first."
 msgstr "Todavía no hay ningún token guardado para este sitio. Primero pega el token de la app."
 
 #. translators: %s: error message.
-#: includes/class-sitelemetry-audit-verification.php:1461
+#: includes/class-sitelemetry-audit-verification.php:1594
 msgid "WordPress could not load the file from its own address (%s). Some hosts block requests from a site to itself, so this does not prove that Sitelemetry cannot load it; open the file address in a browser to check."
 msgstr "WordPress no pudo cargar el archivo desde su propia dirección (%s). Algunos hostings bloquean las solicitudes de un sitio a sí mismo, así que esto no demuestra que Sitelemetry no pueda cargarlo; abre la dirección del archivo en un navegador para comprobarlo."
 
 #. translators: %d: HTTP status code.
-#: includes/class-sitelemetry-audit-verification.php:1464
+#: includes/class-sitelemetry-audit-verification.php:1597
 msgid "The file address answers with a redirect (HTTP %d) without a usable destination."
 msgstr "La dirección del archivo responde con una redirección (HTTP %d) sin un destino utilizable."
 
 #. translators: 1: HTTP status code, 2: host the redirect points to.
-#: includes/class-sitelemetry-audit-verification.php:1467
+#: includes/class-sitelemetry-audit-verification.php:1600
 msgid "The file address redirects (HTTP %1$d) to another host, %2$s. Sitelemetry does not follow redirects to another host, so verification fails. Add and verify that host in the app instead, or stop the redirect for this path."
 msgstr "La dirección del archivo redirige (HTTP %1$d) a otro host, %2$s. Sitelemetry no sigue redirecciones a otro host, así que la verificación falla. Añade y verifica ese host en la app o elimina la redirección para esta ruta."
 
 #. translators: %d: HTTP status code.
-#: includes/class-sitelemetry-audit-verification.php:1470
+#: includes/class-sitelemetry-audit-verification.php:1603
 msgid "The file address redirects (HTTP %d) from https:// to http://. Sitelemetry does not follow that redirect, so verification fails."
 msgstr "La dirección del archivo redirige (HTTP %d) de https:// a http://. Sitelemetry no sigue esa redirección, así que la verificación falla."
 
-#: includes/class-sitelemetry-audit-verification.php:1472
+#: includes/class-sitelemetry-audit-verification.php:1605
 msgid "The file address redirects more than twice. Sitelemetry follows at most two redirects, so verification fails."
 msgstr "La dirección del archivo redirige más de dos veces. Sitelemetry sigue como máximo dos redirecciones, así que la verificación falla."
 
-#: includes/class-sitelemetry-audit-verification.php:1474
+#: includes/class-sitelemetry-audit-verification.php:1607
 msgid "A web page answered instead of the file (for example a maintenance, login, cache or firewall page), so the request did not reach this plugin. Exclude /.well-known/sitelemetry-verification.txt from that page or plugin, or use the DNS method."
 msgstr "Respondió una página web en lugar del archivo (por ejemplo, una página de mantenimiento, de inicio de sesión, de caché o de firewall), así que la solicitud no llegó a este plugin. Excluye /.well-known/sitelemetry-verification.txt de esa página o plugin, o usa el método DNS."
 
-#: includes/class-sitelemetry-audit-verification.php:1476
+#: includes/class-sitelemetry-audit-verification.php:1609
 msgid "The file address answers, but not with the stored token. Another file at that path (for example one uploaded earlier) or a cached copy takes precedence: remove it, purge the cache, or put the current token in it."
 msgstr "La dirección del archivo responde, pero no con el token guardado. Otro archivo en esa ruta (por ejemplo, uno subido antes) o una copia en caché tiene prioridad: elimínalo, vacía la caché o pon en él el token actual."
 
-#: includes/class-sitelemetry-audit-verification.php:1478
+#: includes/class-sitelemetry-audit-verification.php:1611
 msgid "The plugin answered, but no token is stored for this site address. Save the token again."
 msgstr "El plugin respondió, pero no hay ningún token guardado para la dirección de este sitio. Vuelve a guardar el token."
 
-#: includes/class-sitelemetry-audit-verification.php:1480
+#: includes/class-sitelemetry-audit-verification.php:1613
 msgid "The web server answered 404 without passing the request to WordPress. Many server setups handle /.well-known/ themselves (for example an nginx rule for hidden paths), and with plain permalinks the web server does not pass unknown paths to WordPress. Ask your host to pass /.well-known/sitelemetry-verification.txt to WordPress, upload a plain text file with the token at that path, or use the DNS method."
 msgstr "El servidor web respondió 404 sin pasar la solicitud a WordPress. Muchas configuraciones de servidor gestionan /.well-known/ por su cuenta (por ejemplo, una regla de nginx para rutas ocultas) y, con los enlaces permanentes simples, el servidor web no pasa las rutas desconocidas a WordPress. Pide a tu hosting que pase /.well-known/sitelemetry-verification.txt a WordPress, sube un archivo de texto plano con el token a esa ruta o usa el método DNS."
 
-#: includes/class-sitelemetry-audit-verification.php:1482
+#: includes/class-sitelemetry-audit-verification.php:1615
 msgid "The site asks for a password (HTTP 401), so Sitelemetry cannot read the file. Remove the password protection for this path while you verify, or use the DNS method."
 msgstr "El sitio pide una contraseña (HTTP 401), así que Sitelemetry no puede leer el archivo. Quita la protección con contraseña de esta ruta mientras verificas o usa el método DNS."
 
-#: includes/class-sitelemetry-audit-verification.php:1484
+#: includes/class-sitelemetry-audit-verification.php:1617
 msgid "The request was refused (HTTP 403), usually by the web server configuration or a firewall or security plugin (for example Cloudflare, Wordfence or ModSecurity rules). Allow this path, or use the DNS method."
 msgstr "La solicitud fue rechazada (HTTP 403), normalmente por la configuración del servidor web o por un firewall o plugin de seguridad (por ejemplo, reglas de Cloudflare, Wordfence o ModSecurity). Permite esta ruta o usa el método DNS."
 
-#: includes/class-sitelemetry-audit-verification.php:1486
+#: includes/class-sitelemetry-audit-verification.php:1619
 msgid "The site rate-limited the request (HTTP 429). Try again in a minute; if it persists, allow this path in the firewall or security plugin."
 msgstr "El sitio limitó la frecuencia de la solicitud (HTTP 429). Vuelve a intentarlo dentro de un minuto; si continúa, permite esta ruta en el firewall o en el plugin de seguridad."
 
-#: includes/class-sitelemetry-audit-verification.php:1488
+#: includes/class-sitelemetry-audit-verification.php:1621
 msgid "The site answered 503 (temporarily unavailable), often a maintenance mode. Verify when the site is back, or exclude this path from maintenance mode."
 msgstr "El sitio respondió 503 (no disponible temporalmente), a menudo por un modo de mantenimiento. Verifica cuando el sitio vuelva a estar disponible o excluye esta ruta del modo de mantenimiento."
 
 #. translators: %d: HTTP status code.
-#: includes/class-sitelemetry-audit-verification.php:1492
+#: includes/class-sitelemetry-audit-verification.php:1625
 msgid "The file address answered with HTTP %d instead of the file."
 msgstr "La dirección del archivo respondió con HTTP %d en lugar del archivo."
 
 #. translators: 1: host name, 2: date and time the verification expires.
-#: includes/class-sitelemetry-audit-verification.php:1609
+#: includes/class-sitelemetry-audit-verification.php:1756
 msgid "Ownership of %1$s is verified (valid until %2$s). Run the audit again to include the checks that need verification."
 msgstr "La propiedad de %1$s está verificada (válida hasta el %2$s). Vuelve a ejecutar la auditoría para incluir las comprobaciones que necesitan verificación."
 
 #. translators: %s: host name.
-#: includes/class-sitelemetry-audit-verification.php:1611
+#: includes/class-sitelemetry-audit-verification.php:1758
 msgid "Ownership of %s is verified. Run the audit again to include the checks that need verification."
 msgstr "La propiedad de %s está verificada. Vuelve a ejecutar la auditoría para incluir las comprobaciones que necesitan verificación."
 
 #. translators: %s: host name.
-#: includes/class-sitelemetry-audit-verification.php:1628
+#: includes/class-sitelemetry-audit-verification.php:1778
 msgid "The ownership verification of %s has expired. The plugin renews it automatically in the background; to renew it now, open Verify this site."
 msgstr "La verificación de propiedad de %s ha caducado. El plugin la renueva automáticamente en segundo plano; para renovarla ahora, abre «Verificar este sitio»."
 
 #. translators: %s: host name.
-#: includes/class-sitelemetry-audit-verification.php:1634
+#: includes/class-sitelemetry-audit-verification.php:1789
 msgid "The current verification of %s covers only part of the host. Verify the whole host (HTTP file or DNS record) to run the host-level checks."
 msgstr "La verificación actual de %s solo cubre una parte del host. Verifica el host completo (archivo HTTP o registro DNS) para ejecutar las comprobaciones a nivel de host."
 
 #. translators: %s: host name.
-#: includes/class-sitelemetry-audit-verification.php:1637
+#: includes/class-sitelemetry-audit-verification.php:1792
 msgid "This audit runs only after ownership of %s is verified."
 msgstr "Esta auditoría solo se ejecuta cuando se verifica la propiedad de %s."
 
 #. translators: %s: host name.
-#: includes/class-sitelemetry-audit-verification.php:1640
+#: includes/class-sitelemetry-audit-verification.php:1795
 msgid "Some checks run only after ownership of %s is verified."
 msgstr "Algunas comprobaciones solo se ejecutan cuando se verifica la propiedad de %s."
 
-#: includes/class-sitelemetry-audit-verification.php:298
+#: includes/class-sitelemetry-audit-verification.php:397
 msgid "The site address has no host name."
 msgstr "La dirección del sitio no tiene nombre de host."

@@ -1168,6 +1168,52 @@ class Sitelemetry_Audit_One_Click_Test extends TestCase {
 	}
 
 	/**
+	 * On a subdirectory network the main site and a subsite with its own (mapped)
+	 * domain answer the root of their host: one click verifies them and the panel
+	 * keeps the helper, as on a single site. A subsite below the main site's
+	 * address is refused before any request.
+	 *
+	 * @return void
+	 */
+	public function test_multisite_sites_at_the_root_of_their_host_keep_one_click() {
+		$service                               = $this->service();
+		$GLOBALS['sitelemetry_test_multisite'] = true;
+		$GLOBALS['sitelemetry_test_caps']      = array( 'manage_options', 'manage_network_options' );
+		$settings                              = array( Sitelemetry_Audit_Settings::OPTION => array( 'api_key' => Sitelemetry_Test_Mock_Service::API_KEY ) );
+		sitelemetry_test_add_site( 1, 'https://www.example.org' );
+		sitelemetry_test_add_site( 2, 'https://www.example.org/site2', $settings );
+		sitelemetry_test_add_site( 3, 'https://site3.example.net', $settings );
+
+		$this->assertFalse( Sitelemetry_Audit_Verification::root_answered_by_other_site(), 'the main site' );
+		$this->assertTrue( Sitelemetry_Audit_Verification::request_one_click( $service->api() )['ok'] );
+		$this->assertSame( array( 'status', 'challenge', 'file', 'verify', 'file' ), $service->endpoints() );
+		$html = $this->settings_page( $service->api() );
+		$this->assertStringContainsString( 'Verification complete ✓ valid until', $html );
+		$this->assertStringContainsString( 'value="sitelemetry_audit_verification_one_click"', $html );
+		$this->assertStringNotContainsString( 'sitelemetry-audit-shared-root', $html );
+
+		// A subsite with its own domain verifies its own host.
+		switch_to_blog( 3 );
+		$service->host   = 'site3.example.net';
+		$service->record = null;
+		$service->calls  = array();
+		$this->assertFalse( Sitelemetry_Audit_Verification::root_answered_by_other_site() );
+		$this->assertTrue( Sitelemetry_Audit_Verification::request_one_click( $service->api() )['ok'] );
+		$this->assertSame( array( 'status', 'challenge', 'file', 'verify', 'file' ), $service->endpoints() );
+		$this->assertNotSame( '', Sitelemetry_Audit_Verification::served_token() );
+		$this->assertSame( 'site3.example.net', Sitelemetry_Audit_Verification::stored()['host'] );
+		restore_current_blog();
+
+		// The subsite below www.example.org/: nothing is requested or published.
+		switch_to_blog( 2 );
+		$service->calls = array();
+		$this->assertSame( 'shared_root', Sitelemetry_Audit_Verification::request_one_click( $service->api() )['code'] );
+		$this->assertSame( array(), $service->calls );
+		$this->assertSame( '', Sitelemetry_Audit_Verification::stored()['token'] );
+		restore_current_blog();
+	}
+
+	/**
 	 * The admin-post handler checks the capability and the nonce and lands on the
 	 * panel with the outcome.
 	 *

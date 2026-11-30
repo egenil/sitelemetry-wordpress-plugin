@@ -256,6 +256,8 @@ class Sitelemetry_Audit_Admin {
 			'verify_failed'  => array( 'error', __( 'The verification did not complete. The reason and how to fix it are shown under Verify this site.', 'sitelemetry-audit' ) ),
 			'verify_off'     => array( 'info', __( 'One-click verification is not available yet. Verify with a token from the app as described under Verify this site.', 'sitelemetry-audit' ) ),
 		);
+		// A click, save or test refused because another site answers the root of this host.
+		$notices['verify_shared_root'] = array( 'warning', Sitelemetry_Audit_Verification::shared_root_notice() );
 		if ( 'verified' === $code ) {
 			$verified         = Sitelemetry_Audit_Verification::verified_state();
 			$notices[ $code ] = array( 'success', Sitelemetry_Audit_Verification::complete_message( null === $verified ? 0 : $verified['expires_at'] ) );
@@ -273,6 +275,12 @@ class Sitelemetry_Audit_Admin {
 	 * @return void
 	 */
 	private function render_settings( $job ) {
+		// Restores a weekly event that is missing while the weekly audit is on (for
+		// example after a network activation by 0.1.3, which scheduled the main
+		// site only, or after a cron tool removed it), so "Next run" is shown again.
+		// Saving unchanged settings cannot do it: update_option() then changes
+		// nothing and fires no hook.
+		Sitelemetry_Audit_Cron::sync_weekly_schedule();
 		$settings = Sitelemetry_Audit_Settings::get();
 		// No request leaves the site before the admin has connected an account.
 		$plans = '' !== $settings['api_key'] ? Sitelemetry_Audit_Plans::get( Sitelemetry_Audit_Settings::base_url() ) : null;
@@ -321,6 +329,14 @@ class Sitelemetry_Audit_Admin {
 	 * (Sitelemetry_Audit_Verification::one_click_state()); it is made only for a
 	 * user who may publish the file.
 	 *
+	 * shared_root: another site of the network answers the root of this host
+	 * (Sitelemetry_Audit_Verification::root_answered_by_other_site()), so the
+	 * panel offers no token form, one-click button or file test and explains
+	 * where the host can be verified instead (root_url, root_admin_url,
+	 * root_plugin); a stored token can still be removed. unserved says why a
+	 * stored token is not served: "shared_root", "host" (saved for another host)
+	 * or "unauthorized" (on a network, saved by a user who may not publish it).
+	 *
 	 * @param array                                   $settings    Settings.
 	 * @param bool                                    $token_error Whether the last pasted token was rejected (the
 	 *                                                             panel shows the error next to the field).
@@ -333,6 +349,10 @@ class Sitelemetry_Audit_Admin {
 		$target      = Sitelemetry_Audit_Verification::normalize_host( (string) wp_parse_url( $settings['target'], PHP_URL_HOST ) );
 		$domain      = Sitelemetry_Audit_Verification::is_domain_host( $host );
 		$can_publish = Sitelemetry_Audit_Verification::current_user_can_publish();
+		$root        = Sitelemetry_Audit_Verification::root_site();
+		// The status probe also runs where another site answers the root of the
+		// host: the panel then says when the host is verified (by that site, a DNS
+		// record or Search Console), but offers nothing to publish here.
 		$one_click   = $can_publish ? Sitelemetry_Audit_Verification::one_click_state( $api ) : 'off';
 		$api_state   = Sitelemetry_Audit_Verification::api_state();
 		$last        = $api_state['last'];
@@ -357,6 +377,9 @@ class Sitelemetry_Audit_Admin {
 		// break the next automatic renewal (a static file keeps the old token). A
 		// test the admin runs with Test the file, and a passing test, are shown.
 		$internal_test = is_array( $stored['last_test'] ) && empty( $stored['last_test']['ok'] ) && ! empty( $stored['last_test']['attempt'] );
+		// Requests for the file at the root of the host never reach a site whose
+		// root another site answers, so nothing it stores is served there.
+		$served = null === $root && '' !== Sitelemetry_Audit_Verification::served_token();
 		return array(
 			'one_click'        => $one_click,
 			'one_click_action' => 'sitelemetry_audit_verification_one_click',
@@ -374,13 +397,19 @@ class Sitelemetry_Audit_Admin {
 			// they are in use (a pasted token, or a rejected one).
 			'manual_open'      => $token_error || ( '' !== $stored['token'] && 'manual' === $stored['source'] ),
 			'api_key_url'      => Sitelemetry_Audit_Links::api_key_url(),
+			// Another site answers the root of this host: nothing can be published here.
+			'shared_root'      => null !== $root,
+			'root_url'         => null === $root ? '' : $root['url'],
+			'root_admin_url'   => Sitelemetry_Audit_Verification::root_verification_url( $root ),
+			'root_plugin'      => null !== $root && $root['plugin'],
 			'host'          => $host,
 			// An IP address or a single-label host has no www variant and no DNS records.
 			'www_host'      => ! $domain ? '' : ( 0 === strpos( $host, 'www.' ) ? substr( $host, 4 ) : 'www.' . $host ),
 			'file_url'      => Sitelemetry_Audit_Verification::file_url(),
 			'site_file_url' => Sitelemetry_Audit_Verification::site_file_url(),
 			'token'         => $stored['token'],
-			'served'        => '' !== Sitelemetry_Audit_Verification::served_token(),
+			'served'        => $served,
+			'unserved'      => self::unserved_reason( $stored, $host, $served, null !== $root ),
 			'stored_host'   => $stored['host'],
 			'saved_at'      => $stored['saved_at'],
 			'last_test'     => $internal_test ? null : $stored['last_test'],
@@ -413,6 +442,32 @@ class Sitelemetry_Audit_Admin {
 			return __( 'The file works: WordPress loaded it from its own address with the stored token.', 'sitelemetry-audit' );
 		}
 		return Sitelemetry_Audit_Verification::test_message( $stored['last_test'] );
+	}
+
+	/**
+	 * Why a stored token is not served, so the panel names the actual cause: ''
+	 * (nothing stored, or served), "shared_root" (another site of the network
+	 * answers the root of this host), "host" (saved for another host, for example
+	 * before the site moved) or "unauthorized" (on a multisite network, saved by a
+	 * user who may not publish the verification file; served_token() refuses it).
+	 *
+	 * @param array  $stored      Stored verification state.
+	 * @param string $host        This site's host.
+	 * @param bool   $served      Whether the token is served.
+	 * @param bool   $shared_root Whether another site answers the root of this host.
+	 * @return string
+	 */
+	private static function unserved_reason( array $stored, $host, $served, $shared_root ) {
+		if ( '' === $stored['token'] || $served ) {
+			return '';
+		}
+		if ( $shared_root ) {
+			return 'shared_root';
+		}
+		if ( '' !== $host && $stored['host'] === $host && function_exists( 'is_multisite' ) && is_multisite() && ! $stored['authorized'] ) {
+			return 'unauthorized';
+		}
+		return 'host';
 	}
 
 	/**
@@ -498,9 +553,14 @@ class Sitelemetry_Audit_Admin {
 			wp_die( esc_html__( 'You do not have permission to change these settings.', 'sitelemetry-audit' ) );
 		}
 		check_admin_referer( 'sitelemetry_audit_verification_save' );
+		// A token stored earlier can always be removed.
 		if ( isset( $_POST['sitelemetry_audit_remove_token'] ) ) {
 			Sitelemetry_Audit_Verification::remove_token();
 			$this->redirect( self::verification_url(), 'token_removed' );
+		}
+		// Another site answers the root of this host: a token saved here would never be served.
+		if ( Sitelemetry_Audit_Verification::root_answered_by_other_site() ) {
+			$this->redirect( self::verification_url(), 'verify_shared_root' );
 		}
 		$token = isset( $_POST['sitelemetry_audit_token'] ) ? sanitize_text_field( wp_unslash( $_POST['sitelemetry_audit_token'] ) ) : '';
 		$saved = Sitelemetry_Audit_Verification::save_token( $token );
@@ -517,6 +577,10 @@ class Sitelemetry_Audit_Admin {
 			wp_die( esc_html__( 'You do not have permission to change these settings.', 'sitelemetry-audit' ) );
 		}
 		check_admin_referer( 'sitelemetry_audit_verification_test' );
+		// The request would reach the site at the root of the host, not this one.
+		if ( Sitelemetry_Audit_Verification::root_answered_by_other_site() ) {
+			$this->redirect( self::verification_url(), 'verify_shared_root' );
+		}
 		Sitelemetry_Audit_Verification::remember_test( Sitelemetry_Audit_Verification::test_file() );
 		$this->redirect( self::verification_url(), 'tested' );
 	}
@@ -533,12 +597,20 @@ class Sitelemetry_Audit_Admin {
 			wp_die( esc_html__( 'You do not have permission to change these settings.', 'sitelemetry-audit' ) );
 		}
 		check_admin_referer( 'sitelemetry_audit_verification_one_click' );
+		// Another site answers the root of this host: Sitelemetry would fetch that
+		// site's file, so nothing is requested.
+		if ( Sitelemetry_Audit_Verification::root_answered_by_other_site() ) {
+			$this->redirect( self::verification_url(), 'verify_shared_root' );
+		}
 		if ( '' === Sitelemetry_Audit_Settings::api_key() ) {
 			$this->redirect( self::verification_url(), 'verify_no_key' );
 		}
 		$result = Sitelemetry_Audit_Verification::request_one_click();
 		if ( 'off' === $result['code'] ) {
 			$this->redirect( self::verification_url(), 'verify_off' );
+		}
+		if ( 'shared_root' === $result['code'] ) {
+			$this->redirect( self::verification_url(), 'verify_shared_root' );
 		}
 		$this->redirect( self::verification_url(), $result['ok'] ? 'verified' : 'verify_failed' );
 	}
@@ -585,6 +657,12 @@ class Sitelemetry_Audit_Admin {
 		}
 		$failure = Sitelemetry_Audit_Verification::renewal_failure();
 		if ( null === $failure || get_user_option( self::DISMISSED_RENEWAL_OPTION ) === (string) $failure['at'] ) {
+			return;
+		}
+		// The notice sends the user to this site's helper, which cannot verify a
+		// host whose root another site of the network answers (and such a site
+		// never renews by itself, see auto_renew_allowed()).
+		if ( Sitelemetry_Audit_Verification::root_answered_by_other_site() ) {
 			return;
 		}
 		$view = array(

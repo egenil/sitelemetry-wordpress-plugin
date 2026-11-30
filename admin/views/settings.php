@@ -132,7 +132,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 <?php $sitelemetry_audit_verify = $view['verification']; ?>
 <h2 id="sitelemetry-audit-verify" tabindex="-1"><?php esc_html_e( 'Verify this site', 'sitelemetry-audit' ); ?></h2>
 <div class="sitelemetry-audit-card sitelemetry-audit-verify">
-	<p><?php esc_html_e( 'Some security checks (for example exposed files, HTTP methods and, on paid plans, the WordPress checks) run only on sites whose ownership is verified in Sitelemetry. The plugin can publish the verification file for this site, so you need no FTP access or hosting panel.', 'sitelemetry-audit' ); ?></p>
+	<?php if ( $sitelemetry_audit_verify['shared_root'] ) : ?>
+		<p><?php esc_html_e( 'Some security checks (for example exposed files, HTTP methods and, on paid plans, the WordPress checks) run only on sites whose ownership is verified in Sitelemetry.', 'sitelemetry-audit' ); ?></p>
+	<?php else : ?>
+		<p><?php esc_html_e( 'Some security checks (for example exposed files, HTTP methods and, on paid plans, the WordPress checks) run only on sites whose ownership is verified in Sitelemetry. The plugin can publish the verification file for this site, so you need no FTP access or hosting panel.', 'sitelemetry-audit' ); ?></p>
+	<?php endif; ?>
 	<p>
 		<?php
 		printf(
@@ -171,7 +175,52 @@ if ( ! defined( 'ABSPATH' ) ) {
 		<div class="notice notice-warning inline"><p><?php echo esc_html( $sitelemetry_audit_warning ); ?></p></div>
 	<?php endforeach; ?>
 
-	<?php if ( ! $sitelemetry_audit_verify['can_publish'] ) : ?>
+	<?php if ( $sitelemetry_audit_verify['shared_root'] ) : ?>
+		<?php // Another site of the network answers the root of this host: nothing can be published, tested or verified from here. ?>
+		<div class="notice notice-warning inline sitelemetry-audit-shared-root">
+			<?php
+			$sitelemetry_audit_shared = $sitelemetry_audit_verify;
+			require SITELEMETRY_AUDIT_DIR . 'admin/views/shared-root.php';
+			?>
+			<?php if ( '' !== $sitelemetry_audit_verify['root_admin_url'] ) : ?>
+				<p><a href="<?php echo esc_url( $sitelemetry_audit_verify['root_admin_url'] ); ?>"><?php esc_html_e( 'Verify from the site at the root of the host', 'sitelemetry-audit' ); ?></a></p>
+			<?php endif; ?>
+			<p class="description"><?php esc_html_e( 'You can also verify with a DNS record or Google Search Console, as described under Other ways to verify.', 'sitelemetry-audit' ); ?></p>
+		</div>
+		<?php if ( '' !== $sitelemetry_audit_verify['verified_text'] ) : ?>
+			<div class="notice notice-success inline sitelemetry-audit-verified" role="status"><p><?php echo esc_html( $sitelemetry_audit_verify['verified_text'] ); ?></p></div>
+		<?php elseif ( $sitelemetry_audit_verify['stale'] ) : ?>
+			<div class="notice notice-warning inline">
+				<p>
+					<?php
+					printf(
+						/* translators: %s: host name. */
+						esc_html__( 'The ownership verification of %s has expired.', 'sitelemetry-audit' ),
+						esc_html( $sitelemetry_audit_verify['host'] )
+					);
+					?>
+				</p>
+			</div>
+		<?php endif; ?>
+		<?php if ( $sitelemetry_audit_verify['can_publish'] && '' !== $sitelemetry_audit_verify['token'] ) : ?>
+			<?php // A token stored earlier is never served here, and can be removed. ?>
+			<form method="post" action="<?php echo esc_url( $sitelemetry_audit_verify['action'] ); ?>" class="sitelemetry-audit-token-form">
+				<input type="hidden" name="action" value="sitelemetry_audit_verification_save">
+				<?php wp_nonce_field( 'sitelemetry_audit_verification_save' ); ?>
+				<p>
+					<?php
+					printf(
+						/* translators: 1: verification token, 2: date and time. */
+						esc_html__( 'Stored token: %1$s (saved %2$s).', 'sitelemetry-audit' ),
+						'<code>' . esc_html( $sitelemetry_audit_verify['token'] ) . '</code>',
+						esc_html( Sitelemetry_Audit_Admin::format_time( $sitelemetry_audit_verify['saved_at'] ) )
+					);
+					?>
+					<?php submit_button( __( 'Remove token', 'sitelemetry-audit' ), 'delete', 'sitelemetry_audit_remove_token', false ); ?>
+				</p>
+			</form>
+		<?php endif; ?>
+	<?php elseif ( ! $sitelemetry_audit_verify['can_publish'] ) : ?>
 		<div class="notice notice-info inline">
 			<p><?php esc_html_e( 'On a multisite network only a network administrator can publish the verification file: the web server that answers for this host serves every site of the network. Ask a network administrator to verify this site, or use one of the other ways below.', 'sitelemetry-audit' ); ?></p>
 		</div>
@@ -307,7 +356,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 					<a href="<?php echo esc_url( $sitelemetry_audit_verify['site_file_url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Open the file', 'sitelemetry-audit' ); ?></a>
 				<?php endif; ?>
 			</p>
-			<?php if ( ! $sitelemetry_audit_verify['served'] ) : ?>
+			<?php if ( 'unauthorized' === $sitelemetry_audit_verify['unserved'] ) : ?>
+				<div class="notice notice-warning inline">
+					<p><?php esc_html_e( 'The file is not published: the token was saved by a user who may not publish the verification file on this network. Save the token again to publish it.', 'sitelemetry-audit' ); ?></p>
+				</div>
+			<?php elseif ( ! $sitelemetry_audit_verify['served'] ) : ?>
 				<div class="notice notice-warning inline">
 					<p>
 						<?php

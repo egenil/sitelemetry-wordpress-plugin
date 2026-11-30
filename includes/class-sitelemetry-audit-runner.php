@@ -183,8 +183,10 @@ class Sitelemetry_Audit_Runner {
 					'jobId'  => $job['job_id'],
 				);
 			}
+			// A number beyond the integer range is ignored, and a wait longer than a
+			// day is capped before the cast (PHP 8.5 warns about such casts).
 			$retry                 = isset( $structured['retryAfterMs'] ) ? Sitelemetry_Audit_Outcome::number_or_null( $structured['retryAfterMs'] ) : null;
-			$job['retry_after_ms'] = null === $retry ? self::DEFAULT_RETRY_MS : max( 0, (int) $retry );
+			$job['retry_after_ms'] = null === $retry ? self::DEFAULT_RETRY_MS : (int) max( 0, min( Sitelemetry_Audit_Client::MAX_RETRY_AFTER_MS, $retry ) );
 			// The text of a running answer tells MCP clients how to poll; it is not
 			// shown. phase_text() writes the plugin's own status line instead.
 			$job['phase']   = '';

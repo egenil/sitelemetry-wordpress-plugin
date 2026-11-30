@@ -23,6 +23,9 @@ class Sitelemetry_Audit_Client {
 	const PROTOCOL_VERSION = '2025-06-18';
 	const CLIENT_NAME      = 'sitelemetry-audit-wordpress';
 
+	/** Longest wait the plugin accepts from the service, in milliseconds (one day). */
+	const MAX_RETRY_AFTER_MS = 86400000;
+
 	/**
 	 * Absolute MCP endpoint.
 	 *
@@ -424,7 +427,11 @@ class Sitelemetry_Audit_Client {
 	}
 
 	/**
-	 * Retry-After header (seconds or HTTP date) to milliseconds.
+	 * Retry-After header (seconds or HTTP date) to milliseconds, from 0 to
+	 * MAX_RETRY_AFTER_MS. The value is capped before the integer cast, so a
+	 * crafted header such as "1e30" or "1e400" never reaches it (PHP 8.5 warns
+	 * when a float beyond the integer range is cast); the runner also ends every
+	 * wait with the job's time budget.
 	 *
 	 * @param mixed $raw Header value.
 	 * @return int|null
@@ -435,10 +442,10 @@ class Sitelemetry_Audit_Client {
 		}
 		$raw = trim( (string) $raw );
 		if ( is_numeric( $raw ) ) {
-			return max( 0, (int) round( (float) $raw * 1000 ) );
+			return (int) max( 0, min( self::MAX_RETRY_AFTER_MS, round( (float) $raw * 1000 ) ) );
 		}
 		$at = strtotime( $raw );
-		return false === $at ? null : max( 0, ( $at - time() ) * 1000 );
+		return false === $at ? null : (int) max( 0, min( self::MAX_RETRY_AFTER_MS, ( $at - time() ) * 1000 ) );
 	}
 
 	/**
